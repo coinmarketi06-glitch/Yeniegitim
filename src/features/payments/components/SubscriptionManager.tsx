@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useEffect } from "react";
 import { CreditCard, Check, ShieldCheck, Star, Loader2, AlertCircle, Calendar, Sparkles, Receipt, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";

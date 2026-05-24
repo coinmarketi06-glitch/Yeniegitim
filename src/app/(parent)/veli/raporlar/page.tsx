@@ -1,13 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { TopHeader } from "@/components/layout/TopHeader";
-import { FileText, Printer, Download, CalendarDays, TrendingUp, CheckCircle2, AlertTriangle, Sparkles, BrainCircuit } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-
 import { useState, useEffect } from "react";
 import { TopHeader } from "@/components/layout/TopHeader";
-import { FileText, Printer, CalendarDays, TrendingUp, Sparkles, BrainCircuit, Loader2 } from "lucide-react";
+import { 
+  FileText, 
+  Printer, 
+  Download, 
+  CalendarDays, 
+  TrendingUp, 
+  CheckCircle2, 
+  AlertTriangle, 
+  Sparkles, 
+  BrainCircuit, 
+  Loader2 
+} from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { createClient } from "@/utils/supabase/client";
 
