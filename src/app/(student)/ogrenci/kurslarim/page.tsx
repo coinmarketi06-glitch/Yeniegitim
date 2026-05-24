@@ -205,8 +205,8 @@ export default function StudentCoursesPage() {
               instructor: t ? t.full_name : "Uzman Eğitmen",
               instructorRole: "Bilinir Eğitim Uzmanı",
               progress: 40,
-              lessonsCount: normalizedSections.reduce((acc, s) => acc + s.lessons.length, 0),
-              completedLessons: Math.floor(normalizedSections.reduce((acc, s) => acc + s.lessons.length, 0) * 0.40),
+              lessonsCount: normalizedSections.reduce((acc: number, s: any) => acc + s.lessons.length, 0),
+              completedLessons: Math.floor(normalizedSections.reduce((acc: number, s: any) => acc + s.lessons.length, 0) * 0.40),
               rating: 4.9,
               description: c.description || "",
               sections: normalizedSections
