@@ -51,8 +51,8 @@ export function StatWidget({
           iconWrapperStyles[colorTheme]
         )}
       >
-        {React.cloneElement(icon as React.ReactElement, { 
-          className: cn((icon as React.ReactElement).props.className, "w-6 h-6") 
+        {React.cloneElement(icon as React.ReactElement<any>, { 
+          className: cn((icon as React.ReactElement<any>).props.className, "w-6 h-6") 
         })}
       </div>
       <div>
