@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #0a0f1c; /* Deep rich dark blue/black */
+  --color-foreground: #f8fafc; /* Slate 50 */
+  
+  --font-sans: var(--font-outfit), Arial, sans-serif;
+}
+
+@layer base {
+  :root {
+    --background: #0a0f1c;
+    --foreground: #f8fafc;
+  }
+  
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+}
+
+@layer utilities {
+  /* Glassmorphism Panels */
+  .glass-panel {
+    @apply bg-slate-800/60 backdrop-blur-xl border border-white/10 rounded-2xl shadow-xl;
+  }
+  .glass-card {
+    @apply bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-3xl p-6;
+  }
+  .glass-nav {
+    @apply bg-[#0a0f1c]/80 backdrop-blur-xl border-white/5;
+  }
+
+  /* Glow Effects */
+  .glow-cyan {
+    @apply shadow-[0_0_15px_rgba(34,211,238,0.5)] border-cyan-500/50;
+  }
+  .glow-cyan-text {
+    @apply drop-shadow-[0_0_8px_rgba(34,211,238,0.8)];
+  }
+  .glow-amber {
+    @apply shadow-[0_0_15px_rgba(245,158,11,0.5)] border-amber-500/50;
+  }
+  .glow-orange {
+    @apply shadow-[0_0_15px_rgba(249,115,22,0.5)] border-orange-500/50;
+  }
+  .glow-indigo {
+    @apply shadow-[0_0_15px_rgba(99,102,241,0.5)] border-indigo-500/50;
+  }
+
+  /* Scrollbar Hide but keep scroll functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Custom Modern premium Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, 0.25);
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  transition: all 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 102, 241, 0.6) !important;
+}
+
+/* Firefox styling fallback */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(99, 102, 241, 0.25) rgba(255, 255, 255, 0.02);
+}
+
