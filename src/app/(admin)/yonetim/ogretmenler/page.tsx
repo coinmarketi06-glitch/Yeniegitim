@@ -162,7 +162,7 @@ export default function TeachersPage() {
       }`);
 
       if (selectedTeacher && selectedTeacher.id === id) {
-        setSelectedTeacher(prev => ({ ...prev, status: newStatus, note: adminNote }));
+        setSelectedTeacher((prev: any) => ({ ...prev, status: newStatus, note: adminNote }));
       }
 
       setTimeout(() => setSuccessMsg(""), 4000);
