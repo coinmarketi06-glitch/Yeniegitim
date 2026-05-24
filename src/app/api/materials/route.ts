@@ -106,13 +106,19 @@ export async function GET(request: Request) {
     // Ayrıca sadece kendi sınıfına ait veya sınıf düzeyi atanmamış (genel) materyalleri görebilir.
     let studentMaterials: any[] = [];
     
+    // Güvenlik: PostgREST filtre enjeksiyonunu önlemek için girdileri temizliyoruz
+    const safeStudentGrade = studentGrade.replace(/["(),]/g, "");
+    const safeAllowedTypes = allowedTypes.map(t => t.replace(/["(),]/g, ""));
+
     if (planSpecificMaterialIds.length > 0) {
+      const safeMaterialIds = planSpecificMaterialIds.map(id => id.replace(/["(),]/g, ""));
+      
       // Eğer özel eşleşmeler varsa, hem tipe göre yetkili olanları hem de özel eklenmiş olanları getiriyoruz
       const { data, error } = await supabase
         .from("materials")
         .select("*")
-        .or(`id.in.(${planSpecificMaterialIds.map(id => `"${id}"`).join(",")}),type.in.(${allowedTypes.map(t => `"${t}"`).join(",")})`)
-        .or(`grade.eq.${studentGrade},grade.is.null`)
+        .or(`id.in.(${safeMaterialIds.map(id => `"${id}"`).join(",")}),type.in.(${safeAllowedTypes.map(t => `"${t}"`).join(",")})`)
+        .or(`grade.eq."${safeStudentGrade}",grade.is.null`)
         .order("created_at", { ascending: false });
 
       if (error) {
@@ -127,8 +133,8 @@ export async function GET(request: Request) {
       const { data, error } = await supabase
         .from("materials")
         .select("*")
-        .in("type", allowedTypes)
-        .or(`grade.eq.${studentGrade},grade.is.null`)
+        .in("type", safeAllowedTypes)
+        .or(`grade.eq."${safeStudentGrade}",grade.is.null`)
         .order("created_at", { ascending: false });
 
       if (error) throw error;

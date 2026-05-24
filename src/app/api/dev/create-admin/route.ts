@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import crypto from "crypto";
 
 export const dynamic = "force-dynamic";
 
@@ -25,8 +26,8 @@ export async function GET() {
     }
   });
 
-  const email = "admin@fetih.com";
-  const password = "admin123password";
+  const email = process.env.ADMIN_DEV_EMAIL || "admin@fetih.com";
+  const password = process.env.ADMIN_DEV_PASSWORD || crypto.randomBytes(16).toString("hex");
   const fullName = "Admin Komutan";
 
   try {

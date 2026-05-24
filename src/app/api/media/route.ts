@@ -4,10 +4,15 @@ import crypto from "crypto";
 export const dynamic = "force-dynamic";
 
 // HMAC için kullanılacak gizli anahtar
-const SECRET_KEY = process.env.MEDIA_HMAC_SECRET || "bilinir_ancient_gatekeeper_secret_key_9876";
+const SECRET_KEY = process.env.MEDIA_HMAC_SECRET;
 
 export async function GET(request: Request) {
   try {
+    if (!SECRET_KEY) {
+      console.error("CRITICAL SECURITY ERROR: MEDIA_HMAC_SECRET is not configured!");
+      return NextResponse.json({ error: "Sunucu yapılandırma hatası." }, { status: 500 });
+    }
+
     const { searchParams } = new URL(request.url);
     const token = searchParams.get("token");
 

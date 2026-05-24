@@ -56,7 +56,7 @@ export class IyzicoProvider implements IPaymentProvider {
         surname: "Veli",
         gsmNumber: "+905324000000",
         email: userEmail || "veli@example.com",
-        identityNumber: "74300864791",
+        identityNumber: process.env.IYZICO_BUYER_IDENTITY || "11111111111",
         lastLoginDate: "2023-05-17 12:43:35",
         registrationDate: "2023-04-21 15:12:09",
         registrationAddress: "Nidakule Göztepe, Merdivenköy Mah. Bora Sok. No:1",
@@ -111,6 +111,9 @@ export class IyzicoProvider implements IPaymentProvider {
     const { token } = params;
 
     if (token.startsWith("mock_tok_")) {
+      if (process.env.NODE_ENV === "production" || !this.isMockMode) {
+        return { success: false, error: "Mock payments are disabled in this environment." };
+      }
       // Mock payment is always verified successfully for this demo
       return { success: true };
     }
