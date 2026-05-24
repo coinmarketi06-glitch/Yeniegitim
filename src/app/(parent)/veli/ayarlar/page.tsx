@@ -102,7 +102,7 @@ export default function ParentSettingsPage() {
                       <span className="text-xs text-slate-400">9-A Sınıfı • Öğrenci No: 1453</span>
                     </div>
                   </div>
-                  <Button variant="ghost" className="text-red-400 hover:text-red-300 hover:bg-red-500/10 text-xs">Bağlantıyı Kaldır</Button>
+                  <Button variant="outline" className="text-red-400 hover:text-red-300 hover:bg-red-500/10 text-xs border-0">Bağlantıyı Kaldır</Button>
                 </div>
               </div>
             )}
