@@ -95,7 +95,7 @@ export default function StudentOdevlerPage() {
       // Award XP
       addXP(selectedHw.points);
       
-      setSelectedHw(prev => ({
+      setSelectedHw((prev: any) => ({
         ...prev,
         status: "Tamamlandı",
         submittedText: submissionText,
