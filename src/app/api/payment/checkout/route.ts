@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 import { PaymentFactory } from "@/features/payments";
+import crypto from "crypto";
 
 const PLAN_PRICES: Record<string, string> = {
   monthly: "499.0",
@@ -26,8 +27,9 @@ export async function POST(req: Request) {
 
     const price = PLAN_PRICES[planId];
     
-    // In a real app, generate a unique conversation ID
-    const conversationId = `conv_${Date.now()}_${user.id.substring(0,8)}`;
+    // Güvenlik: Tahmin edilebilir Date.now() yerine yüksek entropy içeren kriptografik rastgele jeton kullanıyoruz.
+    // Callback doğrulamasının başarıyla geçebilmesi için sonuna kullanıcının ID'sinin ilk 8 karakterini ekliyoruz.
+    const conversationId = `conv_${crypto.randomBytes(16).toString("hex")}_${user.id.substring(0, 8)}`;
 
     const paymentService = PaymentFactory.getProvider();
     

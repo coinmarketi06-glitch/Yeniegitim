@@ -72,18 +72,22 @@ export async function POST(req: Request) {
     const endDate = new Date();
     endDate.setMonth(endDate.getMonth() + details.months);
 
-    // Update the subscription in DB to 'active'
-    const { error: subErr } = await supabase
+    // Update the subscription in DB to 'active' atomically, only if it is still pending (Race Condition TOCTOU koruması)
+    const { data: updatedSub, error: subErr } = await supabase
        .from('subscriptions')
        .update({ 
          status: 'active', 
          iyzico_token: token,
          end_date: endDate.toISOString()
        })
-       .eq('id', subscription.id);
+       .eq('id', subscription.id)
+       .eq('status', 'pending')
+       .select()
+       .single();
 
-    if (subErr) {
-       console.error("Failed to update subscription in DB:", subErr);
+    if (subErr || !updatedSub) {
+       console.warn("Callback: Subscription already processed or updated by concurrent request. Skipping duplicate processing.");
+       return NextResponse.redirect(new URL("/veli/abonelik?status=success", req.url));
     }
 
     // Insert successful payment record in DB
