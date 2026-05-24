@@ -13,7 +13,7 @@ export default function StudentsPage() {
   const [loading, setLoading] = useState(true);
   const [students, setStudents] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterMode, setFilterMode] = useState<"all" | "premium" | "free" | "banned">("all");
+  const [filterMode, setFilterMode] = useState<string>("all");
   const [selectedStudent, setSelectedStudent] = useState<any | null>(null);
   const [successMsg, setSuccessMsg] = useState("");
   const [plans, setPlans] = useState<any[]>([]);
