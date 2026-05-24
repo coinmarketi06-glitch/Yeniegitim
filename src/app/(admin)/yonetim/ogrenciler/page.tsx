@@ -265,7 +265,7 @@ export default function StudentsPage() {
       }
       setStudents(prev => prev.map(s => s.id === id ? { ...s, status: nextStatus } : s));
       if (selectedStudent?.id === id) {
-        setSelectedStudent(prev => ({ ...prev, status: nextStatus }));
+        setSelectedStudent((prev: any) => ({ ...prev, status: nextStatus }));
       }
       setSuccessMsg(msg);
       setTimeout(() => setSuccessMsg(""), 3000);
@@ -285,7 +285,7 @@ export default function StudentsPage() {
       }
       setStudents(prev => prev.map(s => s.id === id ? { ...s, grade: newGrade } : s));
       if (selectedStudent?.id === id) {
-        setSelectedStudent(prev => ({ ...prev, grade: newGrade }));
+        setSelectedStudent((prev: any) => ({ ...prev, grade: newGrade }));
       }
       setSuccessMsg("Öğrenci sınıf düzeyi başarıyla güncellendi.");
       setTimeout(() => setSuccessMsg(""), 3000);
@@ -342,7 +342,7 @@ export default function StudentsPage() {
       } : s));
 
       if (selectedStudent?.id === studentId) {
-        setSelectedStudent(prev => ({
+        setSelectedStudent((prev: any) => ({
           ...prev,
           subscription_plan_id: planId,
           subscription_plan_name: planName,
@@ -395,7 +395,7 @@ export default function StudentsPage() {
         subscription_expires_at: expiresAt
       } : s));
       if (selectedStudent?.id === id) {
-        setSelectedStudent(prev => ({ 
+        setSelectedStudent((prev: any) => ({ 
           ...prev, 
           role: nextRole, 
           activePackages: nextPackages,
@@ -437,7 +437,7 @@ export default function StudentsPage() {
 
       setStudents(prev => prev.map(s => s.id === id ? { ...s, subscription_expires_at: newExpiry } : s));
       if (selectedStudent?.id === id) {
-        setSelectedStudent(prev => ({ ...prev, subscription_expires_at: newExpiry }));
+        setSelectedStudent((prev: any) => ({ ...prev, subscription_expires_at: newExpiry }));
       }
 
       setSuccessMsg("Öğrenci abonelik süresi gerçek zamanlı olarak +30 gün uzatıldı.");
