@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { 
   BookOpen, Play, CheckCircle, Circle, FileText, ChevronRight, ChevronDown, 
   MessageSquare, Send, Sparkles, Star, User, Clock, Settings, Volume2, Maximize, Subtitles, FastForward,
-  Lock, AlertCircle
+  Lock, AlertCircle, Loader2
 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
