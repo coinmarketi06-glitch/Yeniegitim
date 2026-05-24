@@ -349,7 +349,6 @@ export default function ClassesPage() {
                     <div 
                       className={`h-2 rounded-full ${cls.avgProgress > 75 ? 'bg-emerald-500' : cls.avgProgress > 50 ? 'bg-cyan-500' : 'bg-amber-500'}`} 
                       style={{ width: `${cls.avgProgress}%` }} 
-                      disabled
                     />
                   </div>
                 </div>
