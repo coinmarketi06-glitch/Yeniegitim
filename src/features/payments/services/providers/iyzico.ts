@@ -92,7 +92,7 @@ export class IyzicoProvider implements IPaymentProvider {
     };
 
     return new Promise((resolve) => {
-      this.iyzipay.checkoutFormInitialize.create(request, function (err: any, result: any) {
+      this.iyzipay.checkoutFormInitialize.create(request as any, function (err: any, result: any) {
         if (err || result.status === 'failure') {
           console.error("Iyzico Error:", err || result);
           resolve({ error: result?.errorMessage || "Iyzico initialization failed" });
@@ -121,7 +121,7 @@ export class IyzicoProvider implements IPaymentProvider {
     };
 
     return new Promise((resolve) => {
-      this.iyzipay.checkoutForm.retrieve(request, function (err: any, result: any) {
+      this.iyzipay.checkoutForm.retrieve(request as any, function (err: any, result: any) {
         if (err || result.status === 'failure' || result.paymentStatus !== 'SUCCESS') {
           console.error("Iyzico Payment Failed:", err || result);
           resolve({ success: false, error: "Payment verification failed" });
