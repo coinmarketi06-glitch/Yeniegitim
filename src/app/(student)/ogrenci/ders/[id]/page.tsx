@@ -257,7 +257,7 @@ export default function LessonViewPage() {
         
         <Button 
           onClick={handleCompleteLesson}
-          variant={isCompleted ? "default" : "outline"}
+          variant={isCompleted ? "primary" : "outline"}
           className={isCompleted 
             ? "bg-emerald-600 hover:bg-emerald-700 text-white border-0 shadow-[0_0_15px_rgba(16,185,129,0.3)] transition-all" 
             : "border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 transition-all"}
