@@ -895,10 +895,7 @@ export default function TeacherExamsPage() {
                             <option value="true-false">Doğru / Yanlış</option>
                             <option value="open-ended">Açık Uçlu / Kısa Cevap</option>
                           </select>
-                        </div>         <option value="true-false">Doğru / Yanlış</option>
-                              <option value="open-ended">Açık Uçlu / Kısa Cevap</option>
-                            </select>
-                          </div>
+                        </div>
                         <button
                           type="button"
                           onClick={() => handleRemoveQuestionFromForm(q.id)}
