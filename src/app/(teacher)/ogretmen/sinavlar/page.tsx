@@ -708,6 +708,9 @@ export default function TeacherExamsPage() {
                 <p className="text-xs text-slate-500 max-w-sm mt-1.5">Süre barajı, ortalama netler ve soru analizlerini incelemek için sol menüden bir sınav seçin.</p>
               </div>
             )}
+          </div>
+        </div>
+      </div>
 
       {/* Add Exam Modal - Tam Ekran Sınav Hazırlama Sayfası */}
       {showAddModal && (
@@ -1180,8 +1183,6 @@ export default function TeacherExamsPage() {
           </div>
         </div>
       )}
-    </div>
-  </div>
-</main>
+    </main>
   );
 }
