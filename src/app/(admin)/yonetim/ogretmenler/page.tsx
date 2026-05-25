@@ -172,7 +172,7 @@ export default function TeachersPage() {
       }
 
       // 2. State update
-      setTeachers(prev => prev.map(t => t.id === id ? { ...t, status: newStatus, note: adminNote } : t));
+      setTeachers((prev: any[]) => prev.map(t => t.id === id ? { ...t, status: newStatus, note: adminNote } : t));
       
       setSuccessMsg(`İşlem başarıyla gerçekleştirildi: Durum -> ${
         newStatus === 'active' ? 'Onaylandı (Aktif)' : 
@@ -200,7 +200,7 @@ export default function TeachersPage() {
 
         if (error) throw error;
       }
-      setTeachers(prev => prev.filter(t => t.id !== id));
+      setTeachers((prev: any[]) => prev.filter(t => t.id !== id));
       setSelectedTeacher(null);
       setSuccessMsg("Öğretmen yetkisi başarıyla kaldırıldı ve standart hesaba çevrildi.");
       setTimeout(() => setSuccessMsg(""), 4000);
@@ -210,7 +210,7 @@ export default function TeachersPage() {
   };
 
   const handleToggleTeacherPlan = (planId: string) => {
-    setSelectedTeacherPlans(prev => {
+    setSelectedTeacherPlans((prev: string[]) => {
       const next = prev.includes(planId) 
         ? prev.filter(id => id !== planId)
         : [...prev, planId];
@@ -234,8 +234,8 @@ export default function TeachersPage() {
         if (error) throw error;
       }
 
-      setTeachers(prev => prev.map(t => t.id === selectedTeacher.id ? { ...t, subscription_plan_id: planStr } : t));
-      setSelectedTeacher(prev => prev ? { ...prev, subscription_plan_id: planStr } : null);
+      setTeachers((prev: any[]) => prev.map(t => t.id === selectedTeacher.id ? { ...t, subscription_plan_id: planStr } : t));
+      setSelectedTeacher((prev: any | null) => prev ? { ...prev, subscription_plan_id: planStr } : null);
       
       setSuccessMsg("Eğitmen paket yetkileri başarıyla güncellendi!");
       setTimeout(() => setSuccessMsg(""), 4000);
