@@ -705,7 +705,11 @@ export default function TeacherExamsPage() {
               <div className="h-full flex flex-col items-center justify-center py-20 text-center bg-slate-900/10 border border-dashed border-slate-850 rounded-2xl p-6">
                 <FileText className="w-12 h-12 text-slate-700 mb-3" />
                 <h3 className="text-sm font-bold text-slate-300">Sınav Seçilmedi</h3>
-                <p className="text-xs text-slate-500 max-w-sm mt-1.5">Süre barajı, ortalama netler ve soru analizlerini incelemek       {/* Add Exam Modal - Tam Ekran Sınav Hazırlama Sayfası */}
+                <p className="text-xs text-slate-500 max-w-sm mt-1.5">Süre barajı, ortalama netler ve soru analizlerini incelemek için sol menüden bir sınav seçin.</p>
+              </div>
+            )}
+
+      {/* Add Exam Modal - Tam Ekran Sınav Hazırlama Sayfası */}
       {showAddModal && (
         <div className="fixed inset-0 bg-[#050505] z-50 animate-in fade-in duration-300 flex flex-col w-screen h-screen overflow-hidden">
           <div className="bg-[#050505] w-full h-full flex flex-col overflow-hidden">
