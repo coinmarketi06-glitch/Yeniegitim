@@ -1180,6 +1180,8 @@ export default function TeacherExamsPage() {
           </div>
         </div>
       )}
-    </main>
+    </div>
+  </div>
+</main>
   );
 }
