@@ -17,8 +17,20 @@ export default function TeachersPage() {
   const [selectedTeacher, setSelectedTeacher] = useState<any | null>(null);
   const [adminNote, setAdminNote] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+  const [selectedTeacherPlans, setSelectedTeacherPlans] = useState<string[]>([]);
 
   const supabase = createClient();
+
+  // Sync selected teacher's authorized plans in the admin drawer
+  useEffect(() => {
+    if (selectedTeacher) {
+      const planStr = selectedTeacher.subscription_plan_id || "";
+      const parsedIds = planStr.split(',').map((id: string) => id.trim()).filter(Boolean);
+      setSelectedTeacherPlans(parsedIds);
+    } else {
+      setSelectedTeacherPlans([]);
+    }
+  }, [selectedTeacher]);
 
   const mockTeachers = [
     {
@@ -122,11 +134,17 @@ export default function TeachersPage() {
           liveLessonsCount: 0,
           successRate: "%100",
           rating: "Yeni",
-          note: t.admin_notes || ""
+          note: t.admin_notes || "",
+          subscription_plan_id: t.subscription_plan_id || ""
+        }));
+
+        const mockTeachersWithPlans = mockTeachers.map((mt, idx) => ({
+          ...mt,
+          subscription_plan_id: idx % 2 === 0 ? "plan-1-sinif,plan-8-sinif" : "plan-12-sinif"
         }));
 
         // Filter duplicates and combine with mocks to make UI populated
-        const uniqueMocks = mockTeachers.filter(mt => !realMapped.some(rm => rm.email === mt.email));
+        const uniqueMocks = mockTeachersWithPlans.filter(mt => !realMapped.some(rm => rm.email === mt.email));
         setTeachers([...realMapped, ...uniqueMocks]);
       } catch (err) {
         console.error("Teachers Fetch Error:", err);
@@ -188,6 +206,42 @@ export default function TeachersPage() {
       setTimeout(() => setSuccessMsg(""), 4000);
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  const handleToggleTeacherPlan = (planId: string) => {
+    setSelectedTeacherPlans(prev => {
+      const next = prev.includes(planId) 
+        ? prev.filter(id => id !== planId)
+        : [...prev, planId];
+      return next;
+    });
+  };
+
+  const handleSaveTeacherPlans = async () => {
+    if (!selectedTeacher) return;
+    const planStr = selectedTeacherPlans.join(',');
+
+    try {
+      if (!selectedTeacher.id.startsWith("t-")) {
+        const { error } = await supabase
+          .from('profiles')
+          .update({ 
+            subscription_plan_id: planStr
+          })
+          .eq('id', selectedTeacher.id);
+
+        if (error) throw error;
+      }
+
+      setTeachers(prev => prev.map(t => t.id === selectedTeacher.id ? { ...t, subscription_plan_id: planStr } : t));
+      setSelectedTeacher(prev => prev ? { ...prev, subscription_plan_id: planStr } : null);
+      
+      setSuccessMsg("Eğitmen paket yetkileri başarıyla güncellendi!");
+      setTimeout(() => setSuccessMsg(""), 4000);
+    } catch (err: any) {
+      console.error("Save teacher plans error:", err);
+      alert("Yetkiler güncellenirken bir hata oluştu: " + err.message);
     }
   };
 
@@ -424,6 +478,49 @@ export default function TeachersPage() {
                     <p className="text-xs text-slate-300 mt-1">{selectedTeacher.note}</p>
                   </div>
                 )}
+              </div>
+
+              {/* Teacher Package Authorization Section (Premium Admin Control) */}
+              <div className="flex flex-col gap-3.5 border-t border-slate-800 pt-4">
+                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block">Eğitmen Sınıf Paket Yetkileri</span>
+                
+                <div className="bg-slate-950/60 border border-slate-850 rounded-2xl p-4 flex flex-col gap-2.5">
+                  {[
+                    { id: "plan-1-sinif", name: "1. Sınıf Paket Aboneliği" },
+                    { id: "plan-2-sinif", name: "2. Sınıf Paket Aboneliği" },
+                    { id: "plan-3-sinif", name: "3. Sınıf Paket Aboneliği" },
+                    { id: "plan-8-sinif", name: "8. Sınıf LGS Hazırlık Paketi" },
+                    { id: "plan-12-sinif", name: "12. Sınıf YKS Hazırlık Paketi" }
+                  ].map((plan) => {
+                    const isChecked = selectedTeacherPlans.includes(plan.id);
+                    return (
+                      <div 
+                        key={plan.id} 
+                        onClick={() => handleToggleTeacherPlan(plan.id)}
+                        className={`flex items-center justify-between p-2.5 rounded-xl border transition-all cursor-pointer select-none ${
+                          isChecked 
+                            ? "bg-indigo-500/5 border-indigo-500/20 text-white" 
+                            : "bg-slate-900/10 border-transparent hover:border-slate-850 text-slate-400 hover:text-slate-350"
+                        }`}
+                      >
+                        <span className="text-xs font-semibold">{plan.name}</span>
+                        <input 
+                          type="checkbox"
+                          checked={isChecked}
+                          readOnly
+                          className="w-4 h-4 accent-indigo-500 rounded border-slate-850 bg-slate-950 cursor-pointer"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <button 
+                  onClick={handleSaveTeacherPlans}
+                  className="w-full bg-indigo-600 hover:bg-indigo-550 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors shadow-md shadow-indigo-600/10"
+                >
+                  <Award className="w-3.5 h-3.5" /> Yetkileri Kaydet ve Güncelle
+                </button>
               </div>
 
               {/* Admin Note Form */}

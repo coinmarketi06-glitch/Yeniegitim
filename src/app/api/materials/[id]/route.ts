@@ -7,8 +7,11 @@ export const dynamic = "force-dynamic";
 
 // Sabit yedek plan/yetki eşleştirmesi (Fallback)
 const PLAN_ENTITLEMENT_FALLBACKS: Record<string, string[]> = {
-  "plan-tyt": ["video", "pdf", "quiz"],
-  "plan-ayt": ["video", "pdf", "quiz", "homework"],
+  "plan-1-sinif": ["video", "pdf", "quiz"],
+  "plan-2-sinif": ["video", "pdf", "quiz"],
+  "plan-3-sinif": ["video", "pdf", "quiz"],
+  "plan-8-sinif": ["video", "pdf", "quiz", "homework", "live_lesson"],
+  "plan-12-sinif": ["video", "pdf", "quiz", "homework", "live_lesson", "coaching", "club"],
   "plan-vip": ["video", "pdf", "quiz", "homework", "live_lesson", "coaching", "club"],
   "plan-camp": ["video", "pdf", "live_lesson"],
   "plan-premium": ["video", "pdf", "quiz", "homework", "live_lesson", "coaching", "club"]
@@ -62,7 +65,7 @@ export async function GET(
         .eq("id", user.id)
         .single();
 
-      const planId = profile?.subscription_plan_id || "plan-tyt";
+      const planId = profile?.subscription_plan_id || "plan-1-sinif";
 
       // A) plan_contents tablosundan spesifik eşleşme var mı kontrol et
       const { data: planSpecificMatch } = await supabase

@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { 
   BookOpen, Plus, Settings, Play, FileText, ChevronRight, ChevronDown, 
-  Trash2, Upload, MoveUp, MoveDown, CheckCircle, Loader2, Edit, Save, X, Eye, AlertCircle
+  Trash2, Upload, MoveUp, MoveDown, CheckCircle, Loader2, Edit, Save, X, Eye, AlertCircle, Tag, ChevronLeft, Sparkles
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
@@ -41,7 +41,10 @@ interface Course {
   level: "Başlangıç" | "Orta" | "İleri";
   duration: string;
   visibility: "Yayında" | "Taslak";
+  grade: string;
   sections: SectionNode[];
+  subscription_plan_id?: string;
+  approval_status?: "draft" | "pending" | "approved";
 }
 
 export default function TeacherCoursesPage() {
@@ -50,6 +53,10 @@ export default function TeacherCoursesPage() {
   const [dbError, setDbError] = useState(false);
   const [courses, setCourses] = useState<Course[]>([]);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  const [plans, setPlans] = useState<any[]>([]);
+  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
+  const [authorizedPlanIds, setAuthorizedPlanIds] = useState<string[]>([]);
+  const [teacherProfile, setTeacherProfile] = useState<any>(null);
 
   // Edit/Create Modal states
   const [isEditing, setIsEditing] = useState(false);
@@ -59,6 +66,7 @@ export default function TeacherCoursesPage() {
   const [editLevel, setEditLevel] = useState<"Başlangıç" | "Orta" | "İleri">("Orta");
   const [editDuration, setEditDuration] = useState("");
   const [editVisibility, setEditVisibility] = useState<"Yayında" | "Taslak">("Taslak");
+  const [editGrade, setEditGrade] = useState("İlkokul 1. Sınıf");
 
   // File uploads
   const [uploadProgress, setUploadProgress] = useState<{ [key: string]: number }>({});
@@ -67,12 +75,14 @@ export default function TeacherCoursesPage() {
   const mockCourses: Course[] = [
     {
       id: "c-1",
-      title: "Sıfırdan AYT Matematik Kampı",
-      description: "Tüm AYT matematik müfredatını kapsayan, soru çözümleri ve konu anlatımları içeren kapsamlı seri.",
+      title: "12. Sınıf YKS Matematik Kampı",
+      description: "Tüm 12. sınıf YKS matematik müfredatını kapsayan, soru çözümleri ve konu anlatımları içeren kapsamlı seri.",
       category: "Matematik",
       level: "Orta",
       duration: "32 Saat",
       visibility: "Yayında",
+      grade: "12. Sınıf",
+      subscription_plan_id: "plan-12-sinif",
       sections: [
         {
           id: "ch-1",
@@ -134,6 +144,8 @@ export default function TeacherCoursesPage() {
       level: "İleri",
       duration: "18 Saat",
       visibility: "Taslak",
+      grade: "12. Sınıf",
+      subscription_plan_id: "plan-12-sinif",
       sections: []
     }
   ];
@@ -147,6 +159,48 @@ export default function TeacherCoursesPage() {
         if (!user) {
           setLoading(false);
           return;
+        }
+
+        // Fetch active subscription plans
+        const { data: plansData } = await supabase
+          .from('subscription_plans')
+          .select('id, name, price, allowed_grades')
+          .eq('status', 'active');
+
+        const activePlans = plansData && plansData.length > 0 ? plansData : [
+          { id: "plan-1-sinif", name: "1. Sınıf Paket Aboneliği", price: 299, allowed_grades: ["İlkokul 1. Sınıf"] },
+          { id: "plan-2-sinif", name: "2. Sınıf Paket Aboneliği", price: 299, allowed_grades: ["İlkokul 2. Sınıf"] },
+          { id: "plan-3-sinif", name: "3. Sınıf Paket Aboneliği", price: 299, allowed_grades: ["İlkokul 3. Sınıf"] },
+          { id: "plan-8-sinif", name: "8. Sınıf LGS Hazırlık Paketi", price: 499, allowed_grades: ["Ortaokul 8. Sınıf"] },
+          { id: "plan-12-sinif", name: "12. Sınıf YKS Hazırlık Paketi", price: 599, allowed_grades: ["12. Sınıf"] }
+        ];
+        setPlans(activePlans);
+
+        // Fetch teacher's profile for authorization tracking
+        const { data: profile, error: profileErr } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .single();
+
+        if (profile) {
+          setTeacherProfile(profile);
+          if (profile.subscription_plan_id) {
+            const ids = profile.subscription_plan_id
+              .split(',')
+              .map((id: string) => id.trim())
+              .filter(Boolean);
+            setAuthorizedPlanIds(ids);
+          } else {
+            // Default: empty list means full authorized access for backwards compatibility
+            setAuthorizedPlanIds([]);
+          }
+        } else {
+          setTeacherProfile({
+            full_name: "Misafir Eğitmen",
+            role: "teacher"
+          });
+          setAuthorizedPlanIds([]);
         }
 
         // Fetch courses where teacher_id matches user.id
@@ -170,7 +224,10 @@ export default function TeacherCoursesPage() {
             level: (c.level as any) || "Orta",
             duration: c.duration || "0 Saat",
             visibility: c.is_published ? "Yayında" : "Taslak",
-            sections: c.sections || []
+            grade: c.grade || "İlkokul 1. Sınıf",
+            sections: c.sections || [],
+            subscription_plan_id: c.subscription_plan_id,
+            approval_status: c.approval_status || (c.is_published ? "approved" : "draft")
           }));
           setCourses(mapped);
           if (mapped.length > 0) {
@@ -181,7 +238,18 @@ export default function TeacherCoursesPage() {
         console.error("Load courses error:", err);
         setDbError(true);
         setCourses(mockCourses);
-        if (mockCourses.length > 0) setSelectedCourse(mockCourses[0]);
+        setTeacherProfile({
+          full_name: "Geliştirici Öğretmen",
+          role: "teacher",
+          subscription_plan_id: "plan-1-sinif,plan-8-sinif"
+        });
+        setAuthorizedPlanIds(["plan-1-sinif", "plan-8-sinif"]);
+        const mappedMock = mockCourses.map(c => ({
+          ...c,
+          approval_status: "approved" as const
+        }));
+        setCourses(mappedMock);
+        if (mappedMock.length > 0) setSelectedCourse(mappedMock[0]);
       } finally {
         setLoading(false);
       }
@@ -219,6 +287,7 @@ export default function TeacherCoursesPage() {
           category: course.category,
           level: course.level,
           duration: course.duration,
+          grade: course.grade,
           is_published: course.visibility === "Yayında"
         })
         .eq('id', course.id);
@@ -236,12 +305,19 @@ export default function TeacherCoursesPage() {
     setEditLevel(course.level);
     setEditDuration(course.duration);
     setEditVisibility(course.visibility);
+    setEditGrade(course.grade || "İlkokul 1. Sınıf");
     setIsEditing(true);
   };
 
   const handleCreateCourse = async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
+
+    // Find grade value based on active plan's allowed_grades metadata
+    const activePlan = plans.find(p => p.id === selectedPlanId);
+    const gradeVal = activePlan?.allowed_grades?.[0] || 
+                     (selectedPlanId === 'plan-8-sinif' ? 'Ortaokul 8. Sınıf' : 
+                      selectedPlanId === 'plan-12-sinif' ? '12. Sınıf' : 'İlkokul 1. Sınıf');
 
     if (!dbError) {
       try {
@@ -253,8 +329,10 @@ export default function TeacherCoursesPage() {
             category: "Matematik",
             level: "Orta",
             duration: "0 Saat",
+            grade: gradeVal,
             is_published: false,
             teacher_id: user.id,
+            subscription_plan_id: selectedPlanId || null,
             sections: []
           })
           .select()
@@ -271,6 +349,8 @@ export default function TeacherCoursesPage() {
             level: (data.level as any) || "Orta",
             duration: data.duration || "0 Saat",
             visibility: "Taslak",
+            grade: data.grade || gradeVal,
+            subscription_plan_id: data.subscription_plan_id,
             sections: []
           };
           setCourses([newCourse, ...courses]);
@@ -289,6 +369,8 @@ export default function TeacherCoursesPage() {
         level: "Orta",
         duration: "0 Saat",
         visibility: "Taslak",
+        grade: gradeVal,
+        subscription_plan_id: selectedPlanId || 'free',
         sections: []
       };
       setCourses([newCourse, ...courses]);
@@ -306,7 +388,8 @@ export default function TeacherCoursesPage() {
       category: editCategory,
       level: editLevel,
       duration: editDuration,
-      visibility: editVisibility
+      visibility: editVisibility,
+      grade: editGrade
     };
 
     setCourses(prev => prev.map(c => c.id === selectedCourse.id ? updated : c));
@@ -316,23 +399,23 @@ export default function TeacherCoursesPage() {
     await saveCourseDetails(updated);
   };
 
-  const handleDeleteCourse = async (id: string) => {
-    if (!confirm("Bu kursu tamamen silmek istediğinize emin misiniz?")) return;
-    
-    setCourses(courses.filter(c => c.id !== id));
-    if (selectedCourse?.id === id) {
-      setSelectedCourse(null);
-      setIsEditing(false);
-    }
-
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+  const handleSendToApproval = async (courseId: string) => {
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(courseId);
     if (isUuid && !dbError) {
       try {
-        await supabase.from('courses').delete().eq('id', id);
+        const { error } = await supabase
+          .from('courses')
+          .update({ approval_status: 'pending' })
+          .eq('id', courseId);
+        if (error) throw error;
       } catch (err) {
-        console.error(err);
+        console.error("Failed to send course to approval:", err);
       }
     }
+    
+    setCourses(prev => prev.map(c => c.id === courseId ? { ...c, approval_status: 'pending' } : c));
+    setSelectedCourse(prev => prev ? { ...prev, approval_status: 'pending' } : null);
+    alert("Ders müfredatı yönetici onayına gönderildi!");
   };
 
   // Chapter (Section) & Lesson hierarchy interactions
@@ -454,6 +537,217 @@ export default function TeacherCoursesPage() {
     }
 
     await saveCourseSections(courseId, newSections);
+  };
+
+  const moveLesson = async (courseId: string, sectionId: string, lessonIndex: number, direction: 'up' | 'down') => {
+    const course = courses.find(c => c.id === courseId);
+    if (!course) return;
+
+    let updatedSections = [...(course.sections || [])];
+    updatedSections = updatedSections.map((sec: any) => {
+      if (sec.id === sectionId) {
+        const lessonsList = [...(sec.lessons || sec.lectures || [])];
+        const targetIndex = direction === 'up' ? lessonIndex - 1 : lessonIndex + 1;
+        if (targetIndex < 0 || targetIndex >= lessonsList.length) return sec;
+
+        // Swap lessons
+        const temp = lessonsList[lessonIndex];
+        lessonsList[lessonIndex] = lessonsList[targetIndex];
+        lessonsList[targetIndex] = temp;
+
+        return {
+          ...sec,
+          lessons: lessonsList,
+          lectures: lessonsList
+        };
+      }
+      return sec;
+    });
+
+    setCourses(courses.map(c => c.id === courseId ? { ...c, sections: updatedSections } : c));
+    if (selectedCourse?.id === courseId) {
+      setSelectedCourse(prev => prev ? { ...prev, sections: updatedSections } : null);
+    }
+
+    await saveCourseSections(courseId, updatedSections);
+  };
+
+  const handleRenameSection = async (courseId: string, sectionId: string) => {
+    const section = selectedCourse?.sections.find(s => s.id === sectionId);
+    if (!section) return;
+    const currentTitle = section.title.replace(/^Bölüm:\s*/, "");
+    const title = prompt("Yeni Bölüm Başlığı:", currentTitle);
+    if (!title) return;
+
+    let updatedSections: any[] = [];
+    setCourses(prev => {
+      return prev.map(c => {
+        if (c.id === courseId) {
+          updatedSections = (c.sections || []).map((s: any) => {
+            if (s.id === sectionId) {
+              return { ...s, title: `Bölüm: ${title}` };
+            }
+            return s;
+          });
+          return { ...c, sections: updatedSections };
+        }
+        return c;
+      });
+    });
+
+    if (selectedCourse?.id === courseId) {
+      setSelectedCourse(prev => prev ? {
+        ...prev,
+        sections: (prev.sections || []).map((s: any) => {
+          if (s.id === sectionId) {
+            return { ...s, title: `Bölüm: ${title}` };
+          }
+          return s;
+        })
+      } : null);
+    }
+
+    await saveCourseSections(courseId, updatedSections);
+  };
+
+  const handleDeleteSection = async (courseId: string, sectionId: string) => {
+    if (!confirm("Bu bölümü ve altındaki tüm dersleri silmek istediğinize emin misiniz?")) return;
+
+    let updatedSections: any[] = [];
+    setCourses(prev => {
+      return prev.map(c => {
+        if (c.id === courseId) {
+          updatedSections = (c.sections || []).filter((s: any) => s.id !== sectionId);
+          return { ...c, sections: updatedSections };
+        }
+        return c;
+      });
+    });
+
+    if (selectedCourse?.id === courseId) {
+      setSelectedCourse(prev => prev ? {
+        ...prev,
+        sections: (prev.sections || []).filter((s: any) => s.id !== sectionId)
+      } : null);
+    }
+
+    await saveCourseSections(courseId, updatedSections);
+  };
+
+  const handleRenameLesson = async (courseId: string, sectionId: string, lessonId: string) => {
+    let currentTitle = "";
+    selectedCourse?.sections.forEach(s => {
+      if (s.id === sectionId) {
+        const lessonsList = s.lessons || s.lectures || [];
+        const found = lessonsList.find((l: any) => l.id === lessonId);
+        if (found) {
+          currentTitle = found.title.replace(/^Ders:\s*/, "");
+        }
+      }
+    });
+
+    const title = prompt("Yeni Ders Başlığı:", currentTitle);
+    if (!title) return;
+
+    let updatedSections: any[] = [];
+    setCourses(prev => {
+      return prev.map(c => {
+        if (c.id === courseId) {
+          updatedSections = (c.sections || []).map((s: any) => {
+            if (s.id === sectionId) {
+              const lessonsList = s.lessons || s.lectures || [];
+              const updatedLessons = lessonsList.map((l: any) => {
+                if (l.id === lessonId) {
+                  return { ...l, title: `Ders: ${title}` };
+                }
+                return l;
+              });
+              return { 
+                ...s, 
+                lessons: updatedLessons,
+                lectures: updatedLessons
+              };
+            }
+            return s;
+          });
+          return { ...c, sections: updatedSections };
+        }
+        return c;
+      });
+    });
+
+    if (selectedCourse?.id === courseId) {
+      setSelectedCourse(prev => {
+        if (!prev) return null;
+        const newSecs = (prev.sections || []).map((s: any) => {
+          if (s.id === sectionId) {
+            const lessonsList = s.lessons || s.lectures || [];
+            const updatedLessons = lessonsList.map((l: any) => {
+              if (l.id === lessonId) {
+                return { ...l, title: `Ders: ${title}` };
+              }
+              return l;
+            });
+            return { 
+              ...s, 
+              lessons: updatedLessons,
+              lectures: updatedLessons
+            };
+          }
+          return s;
+        });
+        return { ...prev, sections: newSecs };
+      });
+    }
+
+    await saveCourseSections(courseId, updatedSections);
+  };
+
+  const handleDeleteLesson = async (courseId: string, sectionId: string, lessonId: string) => {
+    if (!confirm("Bu dersi silmek istediğinize emin misiniz?")) return;
+
+    let updatedSections: any[] = [];
+    setCourses(prev => {
+      return prev.map(c => {
+        if (c.id === courseId) {
+          updatedSections = (c.sections || []).map((s: any) => {
+            if (s.id === sectionId) {
+              const lessonsList = s.lessons || s.lectures || [];
+              const updatedLessons = lessonsList.filter((l: any) => l.id !== lessonId);
+              return { 
+                ...s, 
+                lessons: updatedLessons,
+                lectures: updatedLessons
+              };
+            }
+            return s;
+          });
+          return { ...c, sections: updatedSections };
+        }
+        return c;
+      });
+    });
+
+    if (selectedCourse?.id === courseId) {
+      setSelectedCourse(prev => {
+        if (!prev) return null;
+        const newSecs = (prev.sections || []).map((s: any) => {
+          if (s.id === sectionId) {
+            const lessonsList = s.lessons || s.lectures || [];
+            const updatedLessons = lessonsList.filter((l: any) => l.id !== lessonId);
+            return { 
+              ...s, 
+              lessons: updatedLessons,
+              lectures: updatedLessons
+            };
+          }
+          return s;
+        });
+        return { ...prev, sections: newSecs };
+      });
+    }
+
+    await saveCourseSections(courseId, updatedSections);
   };
 
   // Upload actions mapping
@@ -605,75 +899,238 @@ export default function TeacherCoursesPage() {
         <header className="flex justify-between items-center border-b border-slate-900 pb-5">
           <div>
             <h1 className="text-2xl font-black text-white tracking-tight">Kurs Yönetimi</h1>
-            <p className="text-xs text-slate-400 mt-1">Yeni ders serileri tasarlayın, videolar yükleyin ve materyal havuzunuzu yönetin.</p>
+            <p className="text-xs text-slate-400 mt-1">Sınıf paketlerine atanan ders müfredatlarınızı tasarlayın, videolar yükleyin ve materyal havuzunuzu yönetin.</p>
           </div>
-          <Button 
-            className="bg-cyan-600 hover:bg-cyan-700 text-white font-bold h-9 px-4 rounded-xl shadow-[0_0_15px_rgba(6,182,212,0.2)] transition-all"
-            onClick={handleCreateCourse}
-          >
-            <Plus className="w-4 h-4 mr-2" /> Yeni Kurs Oluştur
-          </Button>
         </header>
 
-        {/* Dashboard Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          {/* Left Column: Courses list */}
-          <div className="lg:col-span-1 flex flex-col gap-4">
-            <h2 className="text-sm font-bold text-slate-400 uppercase tracking-wider">Eğitim Paketlerim ({courses.length})</h2>
-            
-            <div className="flex flex-col gap-3">
-              {courses.map((course) => (
-                <div 
-                  key={course.id} 
-                  className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${
-                    selectedCourse?.id === course.id 
-                      ? "bg-cyan-950/20 border-cyan-500/50 shadow-md shadow-cyan-950/20" 
-                      : "bg-slate-900/40 border-slate-850 hover:border-slate-800"
-                  }`}
-                  onClick={() => setSelectedCourse(course)}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] uppercase font-bold text-cyan-400 tracking-wider">
-                      {course.category}
-                    </span>
-                    <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded ${
-                      course.visibility === "Yayında" ? "bg-emerald-950/50 border border-emerald-900/40 text-emerald-400" : "bg-slate-950 border border-slate-800 text-slate-500"
-                    }`}>
-                      {course.visibility}
-                    </span>
-                  </div>
+        {selectedPlanId === null ? (
+          /* İki Aşamalı Arayüz - 1. Aşama: Paket/Sınıf Seçimi */
+          <div className="flex flex-col gap-6">
+            <div className="bg-slate-900/30 border border-white/5 rounded-3xl p-6 md:p-8 shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-64 h-64 rounded-full blur-[100px] opacity-10 bg-cyan-500 pointer-events-none" />
+              <div className="absolute bottom-0 left-0 w-64 h-64 rounded-full blur-[100px] opacity-10 bg-indigo-500 pointer-events-none" />
+              
+              <div className="flex flex-col gap-3 relative z-10">
+                <h2 className="text-lg font-black text-white uppercase tracking-wider flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-cyan-400 animate-pulse" /> Sınıf ve Paket Seçimi
+                </h2>
+                <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
+                  Yönetmek istediğiniz sınıf düzeyine veya abonelik paketine ait ana başlığı seçerek müfredatı, ders videolarını ve PDF materyallerini düzenlemeye başlayabilirsiniz.
+                </p>
+              </div>
 
-                  <h3 className="text-sm font-bold text-white mt-2 truncate">{course.title}</h3>
-                  <p className="text-[11px] text-slate-500 mt-1.5 line-clamp-2">{course.description}</p>
-
-                  <div className="flex items-center justify-between border-t border-slate-850/50 mt-4 pt-3 text-[10px] text-slate-400">
-                    <span className="font-semibold">{course.level} Seviye</span>
-                    <span>Süre: {course.duration}</span>
-                  </div>
-
-                  <div className="flex justify-end gap-1.5 mt-3 border-t border-slate-850/30 pt-2">
-                    <Button 
-                      size="sm" 
-                      variant="ghost" 
-                      className="h-7 text-[10px] text-slate-400 hover:text-white"
-                      onClick={(e) => { e.stopPropagation(); handleOpenEdit(course); }}
-                    >
-                      <Edit className="w-3.5 h-3.5 mr-1" /> Düzenle
-                    </Button>
-                    <Button 
-                      size="sm" 
-                      variant="ghost" 
-                      className="h-7 text-[10px] text-red-400 hover:bg-red-500/10 hover:text-red-300"
-                      onClick={(e) => { e.stopPropagation(); handleDeleteCourse(course.id); }}
-                    >
-                      <Trash2 className="w-3.5 h-3.5 mr-1" /> Sil
-                    </Button>
+              {/* Teacher Active Profile Badge */}
+              <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 shrink-0 w-full md:w-80 relative z-10 flex flex-col gap-2">
+                <span className="text-[9px] font-black text-cyan-400 uppercase tracking-widest block">Aktif Eğitmen Profili</span>
+                <span className="text-sm font-black text-white">{teacherProfile?.full_name || "Yükleniyor..."}</span>
+                
+                <div className="border-t border-slate-900 my-1" />
+                
+                <div className="flex flex-col gap-1">
+                  <span className="text-[8px] font-black text-slate-500 uppercase">Yetkili Abonelik Paketleri:</span>
+                  <div className="flex flex-wrap gap-1 mt-0.5">
+                    {authorizedPlanIds.length === 0 ? (
+                      <span className="text-[9px] font-black bg-cyan-500/10 text-cyan-400 px-2 py-0.5 rounded border border-cyan-500/20 uppercase">
+                        Tüm Sınıflar (Full Yetki)
+                      </span>
+                    ) : (
+                      authorizedPlanIds.map((pid) => {
+                        const matchedPlan = plans.find(p => p.id === pid);
+                        return (
+                          <span key={pid} className="text-[9px] font-black bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded border border-indigo-500/20 uppercase">
+                            {matchedPlan?.name ? matchedPlan.name.replace(" Paket Aboneliği", "").replace(" Hazırlık Paketi", "") : pid}
+                          </span>
+                        );
+                      })
+                    )}
                   </div>
                 </div>
-              ))}
+              </div>
             </div>
+
+            {plans.filter(plan => authorizedPlanIds.length === 0 || authorizedPlanIds.includes(plan.id)).length === 0 ? (
+              <div className="bg-amber-500/10 border border-amber-500/20 text-amber-400 p-8 rounded-3xl backdrop-blur-xl text-center max-w-2xl mx-auto flex flex-col items-center gap-4">
+                <AlertCircle className="w-12 h-12 text-amber-400 animate-pulse shrink-0" />
+                <h3 className="text-lg font-black text-white uppercase tracking-wider">Yetkilendirilmiş Abonelik Paketi Bulunamadı</h3>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Hesabınıza atanmış herhangi bir ders veya abonelik paketi yetkisi bulunmuyor. Ders oluşturmak veya müfredat düzenlemek için lütfen sistem yöneticisi (Admin) ile iletişime geçerek branşınıza uygun paket yetkilerinin tanımlanmasını talep edin.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {plans
+                  .filter(plan => authorizedPlanIds.length === 0 || authorizedPlanIds.includes(plan.id))
+                  .map((plan) => {
+                    const planCourses = courses.filter(c => c.subscription_plan_id === plan.id);
+                    
+                    return (
+                      <div 
+                        key={plan.id}
+                        onClick={() => {
+                          setSelectedPlanId(plan.id);
+                          if (planCourses.length > 0) {
+                            setSelectedCourse(planCourses[0]);
+                          } else {
+                            setSelectedCourse(null);
+                          }
+                        }}
+                        className="group bg-slate-900/40 hover:bg-slate-900/80 border border-white/5 hover:border-cyan-500/30 rounded-3xl p-6 flex flex-col justify-between gap-5 transition-all duration-300 cursor-pointer hover:-translate-y-1.5 shadow-lg relative overflow-hidden"
+                      >
+                        {/* Glowing effect on hover */}
+                        <div className="absolute -inset-px bg-gradient-to-br from-cyan-500/10 to-transparent rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                        
+                        <div className="flex flex-col gap-4 relative z-10">
+                          <div className="flex items-center justify-between">
+                            <div className="w-12 h-12 rounded-xl bg-cyan-500/10 flex items-center justify-center border border-cyan-500/20 shadow-inner group-hover:scale-110 transition-transform">
+                              <BookOpen className="w-6 h-6 text-cyan-400" />
+                            </div>
+                            <span className="text-[10px] font-black uppercase bg-slate-950 px-3 py-1 rounded-full text-slate-400 border border-slate-900">
+                              {planCourses.length} Ders
+                            </span>
+                          </div>
+
+                          <div className="min-w-0 mt-2">
+                            <h3 className="text-base font-black text-white uppercase tracking-wide group-hover:text-cyan-400 transition-colors truncate">
+                              {plan.name}
+                            </h3>
+                            <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                              Bu sınıfa atanmış ders serilerini, konu anlatımlarını ve soru bankası videolarını yönetin.
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="border-t border-white/5 pt-4 flex justify-between items-center relative z-10 text-xs font-bold text-slate-400 group-hover:text-white transition-colors">
+                          <span>Müfredatı Düzenle</span>
+                          <ChevronRight className="w-4 h-4 text-slate-500 group-hover:translate-x-1 transition-transform" />
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                {/* Serbest Dersler Kartı */}
+                {courses.filter(c => !c.subscription_plan_id || c.subscription_plan_id === "free").length > 0 && (
+                  <div 
+                    onClick={() => {
+                      setSelectedPlanId("free");
+                      const freeCourses = courses.filter(c => !c.subscription_plan_id || c.subscription_plan_id === "free");
+                      if (freeCourses.length > 0) {
+                        setSelectedCourse(freeCourses[0]);
+                      } else {
+                        setSelectedCourse(null);
+                      }
+                    }}
+                    className="group bg-slate-900/40 hover:bg-slate-900/80 border border-white/5 hover:border-emerald-500/30 rounded-3xl p-6 flex flex-col justify-between gap-5 transition-all duration-300 cursor-pointer hover:-translate-y-1.5 shadow-lg relative overflow-hidden"
+                  >
+                    <div className="absolute -inset-px bg-gradient-to-br from-emerald-500/10 to-transparent rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                    
+                    <div className="flex flex-col gap-4 relative z-10">
+                      <div className="flex items-center justify-between">
+                        <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20 shadow-inner group-hover:scale-110 transition-transform">
+                          <Tag className="w-6 h-6 text-emerald-400" />
+                        </div>
+                        <span className="text-[10px] font-black uppercase bg-slate-950 px-3 py-1 rounded-full text-slate-400 border border-slate-900">
+                          {courses.filter(c => !c.subscription_plan_id || c.subscription_plan_id === "free").length} Ders
+                        </span>
+                      </div>
+
+                      <div className="min-w-0 mt-2">
+                        <h3 className="text-base font-black text-white uppercase tracking-wide group-hover:text-emerald-400 transition-colors truncate">
+                          Serbest Dersler
+                        </h3>
+                        <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                          Herhangi bir pakete bağlı olmayan genel veya tanıtım içerikli dersleri yönetin.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="border-t border-white/5 pt-4 flex justify-between items-center relative z-10 text-xs font-bold text-slate-400 group-hover:text-white transition-colors">
+                      <span>Müfredatı Düzenle</span>
+                      <ChevronRight className="w-4 h-4 text-slate-500 group-hover:translate-x-1 transition-transform" />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
+        ) : (
+          /* İki Aşamalı Arayüz - 2. Aşama: Müfredat ve Ders Yönetimi */
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            {/* Left Column: Courses list filtered by selectedPlanId */}
+            <div className="lg:col-span-1 flex flex-col gap-5">
+              <Button 
+                variant="ghost" 
+                onClick={() => {
+                  setSelectedPlanId(null);
+                  setSelectedCourse(null);
+                }}
+                className="w-full justify-start h-10 bg-slate-950 hover:bg-slate-900 border border-slate-850 rounded-2xl text-xs font-black uppercase tracking-wider text-cyan-400 hover:text-cyan-300 shrink-0"
+              >
+                <ChevronLeft className="w-4 h-4 mr-2" /> Tüm Paketlere Dön
+              </Button>
+
+              <h2 className="text-sm font-bold text-slate-450 uppercase tracking-wider block mt-1">
+                {selectedPlanId === 'free' ? 'Serbest Dersler' : plans.find(p => p.id === selectedPlanId)?.name || 'Ders Listesi'}
+              </h2>
+              
+              <div className="flex flex-col gap-3">
+                {courses.filter(c => selectedPlanId === 'free' 
+                  ? (!c.subscription_plan_id || c.subscription_plan_id === 'free')
+                  : (c.subscription_plan_id === selectedPlanId)
+                ).map((course) => (
+                  <div 
+                    key={course.id} 
+                    className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${
+                      selectedCourse?.id === course.id 
+                        ? "bg-cyan-950/20 border-cyan-500/50 shadow-md shadow-cyan-950/20" 
+                        : "bg-slate-900/40 border-slate-850 hover:border-slate-800"
+                    }`}
+                    onClick={() => setSelectedCourse(course)}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] uppercase font-bold text-cyan-400 tracking-wider">
+                          {course.category}
+                        </span>
+                        <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                          {course.grade || "1. Sınıf"}
+                        </span>
+                      </div>
+                      {course.approval_status === "approved" ? (
+                        <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-950/50 border border-emerald-900/40 text-emerald-400 flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-450" /> Onaylandı
+                        </span>
+                      ) : course.approval_status === "pending" ? (
+                        <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-amber-950/50 border border-amber-900/40 text-amber-400 flex items-center gap-1 animate-pulse">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" /> Onay Bekliyor
+                        </span>
+                      ) : (
+                        <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-slate-950 border border-slate-900 text-slate-500 flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-slate-500" /> Taslak
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className="text-sm font-bold text-white mt-2 truncate">{course.title}</h3>
+                    <p className="text-[11px] text-slate-500 mt-1.5 line-clamp-2">{course.description}</p>
+
+                    <div className="flex items-center justify-between border-t border-slate-850/50 mt-4 pt-3 text-[10px] text-slate-400">
+                      <span className="font-semibold">{course.level} Seviye</span>
+                      <span>Süre: {course.duration}</span>
+                    </div>
+                  </div>
+                ))}
+
+                {courses.filter(c => selectedPlanId === 'free' 
+                  ? (!c.subscription_plan_id || c.subscription_plan_id === 'free')
+                  : (c.subscription_plan_id === selectedPlanId)
+                ).length === 0 && (
+                  <div className="text-center py-12 text-slate-500 font-bold text-xs bg-slate-900/20 border border-dashed border-slate-850 rounded-2xl p-4">
+                    Bu pakette henüz dersiniz bulunmamaktadır. Sağ üstten "Yeni Kurs Oluştur" butonu ile ders ekleyebilirsiniz.
+                  </div>
+                )}
+              </div>
+            </div>
 
           {/* Right Column: Course Tree view */}
           <div className="lg:col-span-2">
@@ -687,13 +1144,37 @@ export default function TeacherCoursesPage() {
                     <h2 className="text-lg font-black text-white mt-1">{selectedCourse.title}</h2>
                     <p className="text-xs text-slate-400 mt-1.5">{selectedCourse.description}</p>
                   </div>
-                  <Button 
-                    className="bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-350 text-xs shrink-0"
-                    onClick={() => handleAddChapter(selectedCourse.id)}
-                  >
-                    <Plus className="w-4 h-4 mr-1.5" /> Yeni Bölüm Ekle
-                  </Button>
+                  <div className="flex gap-2 shrink-0">
+                    {selectedCourse.approval_status === "draft" && (
+                      <Button 
+                        className="bg-amber-600 hover:bg-amber-500 border border-amber-500/20 text-white text-xs shadow-[0_0_15px_rgba(245,158,11,0.2)] animate-pulse"
+                        onClick={() => handleSendToApproval(selectedCourse.id)}
+                      >
+                        <Upload className="w-4 h-4 mr-1.5" /> Onaya Gönder
+                      </Button>
+                    )}
+                    <Button 
+                      className="bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-350 text-xs shrink-0"
+                      onClick={() => handleAddChapter(selectedCourse.id)}
+                    >
+                      <Plus className="w-4 h-4 mr-1.5" /> Yeni Bölüm Ekle
+                    </Button>
+                  </div>
                 </div>
+
+                {/* Informative Approval Banner */}
+                {selectedCourse.approval_status === "pending" && (
+                  <div className="bg-amber-500/10 border border-amber-500/20 text-amber-400 p-4 rounded-xl text-xs font-semibold flex items-center gap-2">
+                    <AlertCircle className="w-5 h-5 text-amber-400 animate-pulse shrink-0" />
+                    <span>Bu dersin müfredatı yöneticinin onayını beklemektedir. Onaylanana kadar öğrenciler bu derse erişemez.</span>
+                  </div>
+                )}
+                {selectedCourse.approval_status === "approved" && (
+                  <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 p-4 rounded-xl text-xs font-semibold flex items-center gap-2">
+                    <CheckCircle className="w-5 h-5 text-emerald-400 shrink-0" />
+                    <span>Bu ders yönetici tarafından onaylanmış ve öğrenciler için yayına alınmıştır.</span>
+                  </div>
+                )}
 
                 {/* Chapters/Sections Node */}
                 <div className="flex flex-col gap-4">
@@ -709,6 +1190,7 @@ export default function TeacherCoursesPage() {
                               size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-500 hover:text-white"
                               onClick={() => moveSection(selectedCourse.id, chIdx, 'up')}
                               disabled={chIdx === 0}
+                              title="Bölümü Yukarı Taşı"
                             >
                               <MoveUp className="w-3.5 h-3.5" />
                             </Button>
@@ -716,8 +1198,23 @@ export default function TeacherCoursesPage() {
                               size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-500 hover:text-white"
                               onClick={() => moveSection(selectedCourse.id, chIdx, 'down')}
                               disabled={chIdx === selectedCourse.sections.length - 1}
+                              title="Bölümü Aşağı Taşı"
                             >
                               <MoveDown className="w-3.5 h-3.5" />
+                            </Button>
+                            <Button 
+                              size="sm" variant="ghost" className="h-6 w-6 p-0 text-cyan-500/70 hover:text-cyan-400"
+                              onClick={() => handleRenameSection(selectedCourse.id, chapter.id)}
+                              title="Bölümü Yeniden Adlandır"
+                            >
+                              <Edit className="w-3.5 h-3.5" />
+                            </Button>
+                            <Button 
+                              size="sm" variant="ghost" className="h-6 w-6 p-0 text-red-500/70 hover:text-red-400"
+                              onClick={() => handleDeleteSection(selectedCourse.id, chapter.id)}
+                              title="Bölümü Sil"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
                             </Button>
                             <Button 
                               size="sm" className="h-6 text-[10px] bg-slate-900 hover:bg-slate-850 text-slate-300 ml-2"
@@ -733,11 +1230,41 @@ export default function TeacherCoursesPage() {
                           {(() => {
                             const lessonsList = chapter.lessons || chapter.lectures || [];
                             return lessonsList.length > 0 ? (
-                              lessonsList.map((lesson) => (
+                              lessonsList.map((lesson, lIdx) => (
                                 <div key={lesson.id} className="p-3 bg-slate-900/20 border border-slate-850/40 rounded-xl flex flex-col gap-2">
                                   <div className="flex justify-between items-center">
                                     <span className="text-xs font-bold text-slate-300">{lesson.title}</span>
                                     <div className="flex gap-1.5">
+                                      <Button 
+                                        size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-500 hover:text-white"
+                                        onClick={() => moveLesson(selectedCourse.id, chapter.id, lIdx, 'up')}
+                                        disabled={lIdx === 0}
+                                        title="Dersi Yukarı Taşı"
+                                      >
+                                        <MoveUp className="w-3.5 h-3.5" />
+                                      </Button>
+                                      <Button 
+                                        size="sm" variant="ghost" className="h-6 w-6 p-0 text-slate-500 hover:text-white"
+                                        onClick={() => moveLesson(selectedCourse.id, chapter.id, lIdx, 'down')}
+                                        disabled={lIdx === lessonsList.length - 1}
+                                        title="Dersi Aşağı Taşı"
+                                      >
+                                        <MoveDown className="w-3.5 h-3.5" />
+                                      </Button>
+                                      <Button 
+                                        size="sm" variant="ghost" className="h-6 w-6 p-0 text-cyan-500/70 hover:text-cyan-400"
+                                        onClick={() => handleRenameLesson(selectedCourse.id, chapter.id, lesson.id)}
+                                        title="Dersi Yeniden Adlandır"
+                                      >
+                                        <Edit className="w-3.5 h-3.5" />
+                                      </Button>
+                                      <Button 
+                                        size="sm" variant="ghost" className="h-6 w-6 p-0 text-red-500/70 hover:text-red-400"
+                                        onClick={() => handleDeleteLesson(selectedCourse.id, chapter.id, lesson.id)}
+                                        title="Dersi Sil"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </Button>
                                       <Button 
                                         size="sm" variant="ghost" 
                                         className="h-6 text-[9px] text-cyan-400 bg-cyan-950/20 hover:bg-cyan-950/40"
@@ -837,7 +1364,7 @@ export default function TeacherCoursesPage() {
           </div>
 
         </div>
-
+      )}
       </div>
 
       {/* Course Edit/Create Modal */}
@@ -920,6 +1447,29 @@ export default function TeacherCoursesPage() {
                   >
                     <option value="Yayında">Yayında (Aktif)</option>
                     <option value="Taslak">Taslak (Gizli)</option>
+                  </select>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-bold text-slate-400">Sınıf Seviyesi</label>
+                  <select 
+                    value={editGrade}
+                    onChange={(e) => setEditGrade(e.target.value)}
+                    className="bg-slate-950 border border-slate-850 rounded-xl py-2 px-3 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+                  >
+                    <option value="İlkokul 1. Sınıf">İlkokul 1. Sınıf</option>
+                    <option value="İlkokul 2. Sınıf">İlkokul 2. Sınıf</option>
+                    <option value="İlkokul 3. Sınıf">İlkokul 3. Sınıf</option>
+                    <option value="İlkokul 4. Sınıf">İlkokul 4. Sınıf</option>
+                    <option value="Ortaokul 5. Sınıf">Ortaokul 5. Sınıf</option>
+                    <option value="Ortaokul 6. Sınıf">Ortaokul 6. Sınıf</option>
+                    <option value="Ortaokul 7. Sınıf">Ortaokul 7. Sınıf</option>
+                    <option value="Ortaokul 8. Sınıf">Ortaokul 8. Sınıf</option>
+                    <option value="9. Sınıf">9. Sınıf</option>
+                    <option value="10. Sınıf">10. Sınıf</option>
+                    <option value="11. Sınıf">11. Sınıf</option>
+                    <option value="12. Sınıf">12. Sınıf</option>
+                    <option value="Mezun">Mezun</option>
                   </select>
                 </div>
               </div>

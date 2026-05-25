@@ -12,7 +12,7 @@ interface Exam {
   id: string;
   title: string;
   category: string;
-  type: "TYT" | "AYT";
+  type: "LGS" | "YKS";
   duration: number; // minutes
   status: "Yayında" | "Taslak";
   avgScore: number;
@@ -26,9 +26,9 @@ export default function TeacherExamsPage() {
   const [exams, setExams] = useState<Exam[]>([
     {
       id: "ex-1",
-      title: "Fetih Matematik TYT Deneme 1",
+      title: "Fetih Matematik LGS Deneme 1",
       category: "Matematik",
-      type: "TYT",
+      type: "LGS",
       duration: 135,
       status: "Yayında",
       avgScore: 78.4,
@@ -43,9 +43,9 @@ export default function TeacherExamsPage() {
     },
     {
       id: "ex-2",
-      title: "Fetih Matematik AYT Deneme 2",
+      title: "Fetih Matematik YKS Deneme 2",
       category: "Matematik",
-      type: "AYT",
+      type: "YKS",
       duration: 180,
       status: "Taslak",
       avgScore: 0,
@@ -60,7 +60,7 @@ export default function TeacherExamsPage() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [formTitle, setFormTitle] = useState("");
   const [formCategory, setFormCategory] = useState("Matematik");
-  const [formType, setFormType] = useState<"TYT" | "AYT">("TYT");
+  const [formType, setFormType] = useState<"LGS" | "YKS">("LGS");
   const [formDuration, setFormDuration] = useState(135);
   const [formStatus, setFormStatus] = useState<"Yayında" | "Taslak">("Taslak");
 
@@ -85,7 +85,7 @@ export default function TeacherExamsPage() {
             id: q.id,
             title: q.title,
             category: q.topic || "Matematik",
-            type: (q.title || "").toLowerCase().includes("ayt") ? "AYT" : "TYT",
+            type: (q.title || "").toLowerCase().includes("yks") || (q.title || "").toLowerCase().includes("ayt") ? "YKS" : "LGS",
             duration: q.duration || 135,
             status: "Yayında",
             avgScore: 72.5,
@@ -169,7 +169,7 @@ export default function TeacherExamsPage() {
         <header className="flex justify-between items-center border-b border-slate-900 pb-5">
           <div>
             <h1 className="text-2xl font-black text-white tracking-tight">Sınav Havuzu</h1>
-            <p className="text-xs text-slate-400 mt-1">Süreli TYT/AYT deneme sınavları oluşturun, başarı ve kazanım analitiklerini görüntüleyin.</p>
+            <p className="text-xs text-slate-400 mt-1">Süreli LGS/YKS deneme sınavları oluşturun, başarı ve kazanım analitiklerini görüntüleyin.</p>
           </div>
           <Button 
             className="bg-cyan-600 hover:bg-cyan-700 text-white font-bold h-9 px-4 rounded-xl shadow-[0_0_15px_rgba(6,182,212,0.2)] transition-all"
@@ -360,7 +360,7 @@ export default function TeacherExamsPage() {
                   type="text" 
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
-                  placeholder="Örn: AYT Matematik Denemesi 3"
+                  placeholder="Örn: YKS Matematik Denemesi 3"
                   className="bg-slate-950 border border-slate-850 rounded-xl py-2 px-3 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
                 />
               </div>
@@ -386,8 +386,8 @@ export default function TeacherExamsPage() {
                     onChange={(e) => setFormType(e.target.value as any)}
                     className="bg-slate-950 border border-slate-850 rounded-xl py-2 px-3 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
                   >
-                    <option value="TYT">TYT</option>
-                    <option value="AYT">AYT</option>
+                    <option value="LGS">LGS</option>
+                    <option value="YKS">YKS</option>
                   </select>
                 </div>
               </div>

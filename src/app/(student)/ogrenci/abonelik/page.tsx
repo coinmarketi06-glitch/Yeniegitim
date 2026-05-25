@@ -15,48 +15,48 @@ import { createClient } from "@/utils/supabase/client";
 // Mock Pricing Packages
 const PACKAGES = [
   {
-    id: "pkg_tyt",
-    name: "TYT Fetih Paketi",
-    price: "499 ₺",
+    id: "pkg_1s",
+    name: "1. Sınıf Paket Aboneliği",
+    price: "299 ₺",
     period: "Aylık",
     popular: false,
     color: "border-slate-800",
     features: [
-      "Tüm TYT Video Dersleri",
-      "Detaylı Konu Anlatım Kaynakları",
-      "Haftalık Canlı Yayın Katılımı",
-      "Hızlı Quiz ve Deneme Sınavları",
-      "AI Destekli Tekrar Sistemi"
+      "Tüm 1. Sınıf Konu Anlatımları",
+      "Detaylı Görsel Alıştırmalar",
+      "Haftalık Canlı Okul Desteği",
+      "Eğlenceli Günlük Görevler & Ödüller",
+      "AI Destekli Akıllı Takip"
     ]
   },
   {
-    id: "pkg_vip",
-    name: "VIP YKS Derece Paketi",
-    price: "999 ₺",
+    id: "pkg_12s",
+    name: "12. Sınıf YKS Hazırlık Paketi",
+    price: "599 ₺",
     period: "Aylık",
     popular: true,
     color: "border-violet-500 shadow-[0_0_25px_rgba(139,92,246,0.15)]",
     features: [
-      "Tüm TYT & AYT Video Dersleri",
+      "Tüm 12. Sınıf & YKS Video Dersleri",
       "Sınırsız Canlı Ders Katılımı",
-      "Birebir Haftalık Yapay Zeka Koçluğu",
-      "Aylık Kişiselleştirilmiş Yazılı Karneler",
-      "VIP Discord Soru Grubu Erişimi",
-      "Özel Soru Çözüm Önceliği"
+      "Yapay Zeka Destekli Eksik Analizi",
+      "Aylık Kişiselleştirilmiş YKS Karnesi",
+      "Özel Soru Çözüm Kulübü Erişimi",
+      "Öncelikli Rehber Öğretmen Görüşmesi"
     ]
   },
   {
-    id: "pkg_ayt",
-    name: "AYT Fetih Paketi",
+    id: "pkg_8s",
+    name: "8. Sınıf LGS Hazırlık Paketi",
     price: "499 ₺",
     period: "Aylık",
     popular: false,
     color: "border-slate-800",
     features: [
-      "Tüm AYT Video Dersleri",
-      "Tüm Sayısal / Sözel Müfredatı",
-      "Haftalık Canlı Yayın Katılımı",
-      "Hızlı Quiz ve Deneme Sınavları",
+      "Tüm 8. Sınıf & LGS Konuları",
+      "LGS Yeni Nesil Çözümlü Testler",
+      "Haftalık Canlı Soru Çözüm Kampları",
+      "Türkiye Geneli LGS Denemeleri",
       "AI Destekli Tekrar Sistemi"
     ]
   }
@@ -64,9 +64,9 @@ const PACKAGES = [
 
 // Mock Invoices
 const INVOICES = [
-  { id: "inv003", date: "2026-05-10", desc: "VIP YKS Derece Paketi - Aylık Abonelik", total: "999 ₺", status: "Ödendi" },
-  { id: "inv002", date: "2026-04-10", desc: "VIP YKS Derece Paketi - Aylık Abonelik", total: "999 ₺", status: "Ödendi" },
-  { id: "inv001", date: "2026-03-10", desc: "TYT Fetih Paketi - Başlangıç", total: "499 ₺", status: "Ödendi" }
+  { id: "inv003", date: "2026-05-10", desc: "12. Sınıf YKS Hazırlık Paketi - Aylık Abonelik", total: "599 ₺", status: "Ödendi" },
+  { id: "inv002", date: "2026-04-10", desc: "12. Sınıf YKS Hazırlık Paketi - Aylık Abonelik", total: "599 ₺", status: "Ödendi" },
+  { id: "inv001", date: "2026-03-10", desc: "1. Sınıf Paket Aboneliği - Başlangıç", total: "299 ₺", status: "Ödendi" }
 ];
 
 export default function StudentAbonelikPage() {
@@ -76,7 +76,7 @@ export default function StudentAbonelikPage() {
 
   const [selectedPlan, setSelectedPlan] = useState<any>(null);
   const [activeSubscription, setActiveSubscription] = useState<any>({
-    name: subscriptionPlanName || "TYT Hazırlık Paketi",
+    name: subscriptionPlanName || "1. Sınıf Paket Aboneliği",
     expiryDate: "2026-06-10",
     daysLeft: 20
   });
@@ -100,6 +100,84 @@ export default function StudentAbonelikPage() {
   const [isFlipped, setIsFlipped] = useState(false);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutSuccess, setCheckoutSuccess] = useState(false);
+
+  const handleInstantSwitch = async (pkg: any) => {
+    let targetPlanId = "plan-1-sinif";
+    let targetPlanName = "1. Sınıf Paket Aboneliği";
+
+    if (pkg.id === "pkg_8s") {
+      targetPlanId = "plan-8-sinif";
+      targetPlanName = "8. Sınıf LGS Hazırlık Paketi";
+    } else if (pkg.id === "pkg_12s") {
+      targetPlanId = "plan-12-sinif";
+      targetPlanName = "12. Sınıf YKS Hazırlık Paketi";
+    } else if (pkg.id === "pkg_1s") {
+      targetPlanId = "plan-1-sinif";
+      targetPlanName = "1. Sınıf Paket Aboneliği";
+    }
+
+    try {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+
+      if (user) {
+        // Fetch the target plan's allowed_grades
+        const { data: planData } = await supabase
+          .from("subscription_plans")
+          .select("allowed_grades")
+          .eq("id", targetPlanId)
+          .single();
+
+        const allowedGrades = planData?.allowed_grades || [];
+
+        // Fetch student's current grade
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("grade")
+          .eq("id", user.id)
+          .single();
+
+        const currentGrade = profile?.grade || "Belirtilmedi";
+        let newGrade = currentGrade;
+
+        if (allowedGrades.length > 0 && !allowedGrades.includes(currentGrade)) {
+          newGrade = allowedGrades[0];
+        }
+
+        // 1. Update DB profile in Supabase so it persists
+        const { error } = await supabase
+          .from('profiles')
+          .update({
+            subscription_plan_id: targetPlanId,
+            subscription_plan_name: targetPlanName,
+            grade: newGrade
+          })
+          .eq('id', user.id);
+
+        if (error) throw error;
+
+        // 2. Update Zustand store so other pages update in real-time
+        setInitialData({
+          subscriptionPlanId: targetPlanId,
+          subscriptionPlanName: targetPlanName,
+          grade: newGrade
+        });
+      }
+
+      // Update active subscription state locally
+      setActiveSubscription({
+        name: targetPlanName,
+        expiryDate: "2026-06-21",
+        daysLeft: 30
+      });
+
+      alert(`Abonelik paketiniz doğrudan "${targetPlanName}" olarak güncellendi!`);
+
+    } catch (err) {
+      console.error("Error switching subscription:", err);
+      alert("Abonelik güncellenirken bir hata oluştu.");
+    }
+  };
 
   const handleSelectPlan = (pkg: any) => {
     setSelectedPlan(pkg);
@@ -144,18 +222,18 @@ export default function StudentAbonelikPage() {
     setCheckoutLoading(true);
 
     // Map selected plan pkg ID to standard plan ID and name
-    let targetPlanId = "plan-tyt";
-    let targetPlanName = "TYT Hazırlık Paketi";
+    let targetPlanId = "plan-1-sinif";
+    let targetPlanName = "1. Sınıf Paket Aboneliği";
 
-    if (selectedPlan.id === "pkg_ayt") {
-      targetPlanId = "plan-ayt";
-      targetPlanName = "AYT Uzmanlık Paketi";
-    } else if (selectedPlan.id === "pkg_vip") {
-      targetPlanId = "plan-vip";
-      targetPlanName = "VIP Birebir Koçluk";
-    } else if (selectedPlan.id === "pkg_tyt") {
-      targetPlanId = "plan-tyt";
-      targetPlanName = "TYT Hazırlık Paketi";
+    if (selectedPlan.id === "pkg_8s") {
+      targetPlanId = "plan-8-sinif";
+      targetPlanName = "8. Sınıf LGS Hazırlık Paketi";
+    } else if (selectedPlan.id === "pkg_12s") {
+      targetPlanId = "plan-12-sinif";
+      targetPlanName = "12. Sınıf YKS Hazırlık Paketi";
+    } else if (selectedPlan.id === "pkg_1s") {
+      targetPlanId = "plan-1-sinif";
+      targetPlanName = "1. Sınıf Paket Aboneliği";
     }
 
     try {
@@ -192,8 +270,7 @@ export default function StudentAbonelikPage() {
           .update({
             subscription_plan_id: targetPlanId,
             subscription_plan_name: targetPlanName,
-            grade: newGrade,
-            is_premium: targetPlanId !== "free"
+            grade: newGrade
           })
           .eq('id', user.id);
 
@@ -308,16 +385,25 @@ export default function StudentAbonelikPage() {
                   </ul>
                 </div>
 
-                <Button
-                  onClick={() => handleSelectPlan(pkg)}
-                  className={`w-full py-4 text-xs font-black uppercase tracking-widest rounded-2xl cursor-pointer ${
-                    pkg.popular 
-                      ? "bg-violet-600 hover:bg-violet-700 text-white shadow-lg shadow-violet-600/20" 
-                      : "bg-[#0c122e] hover:bg-slate-900 border border-white/5 hover:border-white/10 text-slate-200"
-                  }`}
-                >
-                  Paket Seç <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
+                <div className="flex flex-col gap-2.5">
+                  <Button
+                    onClick={() => handleInstantSwitch(pkg)}
+                    className="w-full py-3.5 text-[10px] font-black uppercase tracking-widest bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-2xl cursor-pointer shadow-md shadow-emerald-600/10 border-0 flex justify-center items-center"
+                  >
+                    Doğrudan Paket Değiştir
+                  </Button>
+                  
+                  <Button
+                    onClick={() => handleSelectPlan(pkg)}
+                    className={`w-full py-3 text-[10px] font-black uppercase tracking-widest rounded-2xl cursor-pointer ${
+                      pkg.popular 
+                        ? "bg-violet-950/20 hover:bg-violet-950/40 border border-violet-500/50 text-violet-300" 
+                        : "bg-[#0c122e] hover:bg-slate-900 border border-white/5 hover:border-white/10 text-slate-400"
+                    }`}
+                  >
+                    Kartla Ödeme Simülasyonu
+                  </Button>
+                </div>
               </div>
             ))}
           </div>

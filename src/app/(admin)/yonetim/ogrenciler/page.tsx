@@ -60,9 +60,9 @@ export default function StudentsPage() {
       lastLogin: "10 dakika önce",
       ipAddress: "192.168.1.48",
       device: "Windows Desktop / Chrome",
-      activePackages: ["TYT Hazırlık Paketi"],
-      subscription_plan_id: "plan-tyt",
-      subscription_plan_name: "TYT Hazırlık Paketi",
+      activePackages: ["12. Sınıf YKS Hazırlık Paketi"],
+      subscription_plan_id: "plan-12-sinif",
+      subscription_plan_name: "12. Sınıf YKS Hazırlık Paketi",
       subscription_approved_at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
       subscription_expires_at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000 + 365 * 24 * 60 * 60 * 1000).toISOString(),
       netProgress: "+14.5 Net Gelişimi (Aylık)",
@@ -80,13 +80,13 @@ export default function StudentsPage() {
       status: "active",
       role: "premium",
       streak: "24 Gün 🔥",
-      grade: "12. Sınıf",
+      grade: "8. Sınıf",
       lastLogin: "2 saat önce",
       ipAddress: "85.105.42.12",
       device: "iPad Pro / Safari",
-      activePackages: ["AYT Uzmanlık Paketi"],
-      subscription_plan_id: "plan-ayt",
-      subscription_plan_name: "AYT Uzmanlık Paketi",
+      activePackages: ["8. Sınıf LGS Hazırlık Paketi"],
+      subscription_plan_id: "plan-8-sinif",
+      subscription_plan_name: "8. Sınıf LGS Hazırlık Paketi",
       subscription_approved_at: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000).toISOString(),
       subscription_expires_at: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000 + 365 * 24 * 60 * 60 * 1000).toISOString(),
       netProgress: "+18.2 Net Gelişimi (Aylık)",
@@ -161,19 +161,20 @@ export default function StudentsPage() {
         const realMapped = (data || []).map((s: any) => {
           const approved = s.subscription_approved_at || s.created_at || new Date().toISOString();
           const expires = s.subscription_expires_at || new Date(new Date(approved).getTime() + 365 * 24 * 60 * 60 * 1000).toISOString();
+          const isPremium = s.subscription_plan_id && s.subscription_plan_id !== "free";
 
           return {
             id: s.id,
             full_name: s.full_name || "İsimsiz Öğrenci",
             email: s.email || "e-posta girilmedi",
             status: s.status || "active",
-            role: s.is_premium ? "premium" : "free",
+            role: isPremium ? "premium" : "free",
             grade: s.grade || "Belirtilmedi",
             streak: "1 Gün",
             lastLogin: "Yakın zamanda",
             ipAddress: "127.0.0.1",
             device: "Web Tarayıcı",
-            activePackages: s.subscription_plan_name ? [s.subscription_plan_name] : (s.is_premium ? ["Premium Üyelik"] : ["Ücretsiz Paket"]),
+            activePackages: s.subscription_plan_name ? [s.subscription_plan_name] : (isPremium ? ["Premium Üyelik"] : ["Ücretsiz Paket"]),
             subscription_plan_id: s.subscription_plan_id || "free",
             subscription_plan_name: s.subscription_plan_name || "Ücretsiz Paket",
             subscription_approved_at: approved,
@@ -194,18 +195,18 @@ export default function StudentsPage() {
           .select("id, name, allowed_grades");
 
         const defaultPlans = [
-          { id: "free", name: "Ücretsiz Paket", allowed_grades: ["İlkokul 1. Sınıf", "İlkokul 2. Sınıf", "İlkokul 3. Sınıf", "İlkokul 4. Sınıf"] },
-          { id: "plan-tyt", name: "TYT Hazırlık Paketi", allowed_grades: ["İlkokul 1. Sınıf", "İlkokul 2. Sınıf"] },
-          { id: "plan-ayt", name: "AYT Uzmanlık Paketi", allowed_grades: ["İlkokul 3. Sınıf", "İlkokul 4. Sınıf"] },
-          { id: "plan-vip", name: "VIP Birebir Koçluk", allowed_grades: ["İlkokul 1. Sınıf", "İlkokul 2. Sınıf", "İlkokul 3. Sınıf", "İlkokul 4. Sınıf"] },
-          { id: "plan-camp", name: "Canlı Soru Çözüm Kampı", allowed_grades: ["İlkokul 1. Sınıf", "İlkokul 2. Sınıf"] },
-          { id: "plan-premium", name: "Premium Sınırsız Sistem", allowed_grades: ["İlkokul 1. Sınıf", "İlkokul 2. Sınıf", "İlkokul 3. Sınıf", "İlkokul 4. Sınıf"] }
+          { id: "free", name: "Ücretsiz Paket", allowed_grades: ["1. Sınıf", "2. Sınıf", "3. Sınıf", "4. Sınıf"] },
+          { id: "plan-1-sinif", name: "1. Sınıf Paket Aboneliği", allowed_grades: ["1. Sınıf", "İlkokul 1. Sınıf"] },
+          { id: "plan-2-sinif", name: "2. Sınıf Paket Aboneliği", allowed_grades: ["2. Sınıf", "İlkokul 2. Sınıf"] },
+          { id: "plan-3-sinif", name: "3. Sınıf Paket Aboneliği", allowed_grades: ["3. Sınıf", "İlkokul 3. Sınıf"] },
+          { id: "plan-8-sinif", name: "8. Sınıf LGS Hazırlık Paketi", allowed_grades: ["8. Sınıf", "Ortaokul 8. Sınıf"] },
+          { id: "plan-12-sinif", name: "12. Sınıf YKS Hazırlık Paketi", allowed_grades: ["12. Sınıf", "Mezun"] }
         ];
 
         let finalPlans = defaultPlans;
         if (dbPlans && dbPlans.length > 0) {
           finalPlans = [
-            { id: "free", name: "Ücretsiz Paket", allowed_grades: ["İlkokul 1. Sınıf", "İlkokul 2. Sınıf", "İlkokul 3. Sınıf", "İlkokul 4. Sınıf"] },
+            { id: "free", name: "Ücretsiz Paket", allowed_grades: ["1. Sınıf", "2. Sınıf", "3. Sınıf", "4. Sınıf"] },
             ...dbPlans.map((p: any) => ({
               id: p.id,
               name: p.name,
@@ -322,7 +323,6 @@ export default function StudentsPage() {
             subscription_plan_id: planId,
             subscription_plan_name: planName,
             grade: newGrade,
-            is_premium: isPremium,
             subscription_approved_at: approvedAt,
             subscription_expires_at: expiresAt
           })
@@ -376,7 +376,6 @@ export default function StudentsPage() {
         const { error } = await supabase
           .from('profiles')
           .update({ 
-            is_premium: nextRole === "premium",
             subscription_plan_id: targetPlanId,
             subscription_plan_name: targetPlanName,
             subscription_approved_at: approvedAt,

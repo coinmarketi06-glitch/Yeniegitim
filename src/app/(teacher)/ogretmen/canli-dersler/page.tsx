@@ -53,6 +53,8 @@ export default function TeacherLiveLessonsPage() {
   const [formTime, setFormTime] = useState("");
   const [formClass, setFormClass] = useState("12-A Sayısal");
   const [showAddModal, setShowAddModal] = useState(false);
+  const [courses, setCourses] = useState<any[]>([]);
+  const [selectedCourseId, setSelectedCourseId] = useState("");
 
   // Studio simulator states
   const [selectedStudioLesson, setSelectedStudioLesson] = useState<LiveLesson | null>(null);
@@ -64,7 +66,7 @@ export default function TeacherLiveLessonsPage() {
   const [chatInput, setChatInput] = useState("");
 
   useEffect(() => {
-    async function loadClasses() {
+    async function loadData() {
       try {
         setLoading(true);
         const { data: { user } } = await supabase.auth.getUser();
@@ -73,22 +75,59 @@ export default function TeacherLiveLessonsPage() {
           return;
         }
 
-        // Fetch actual classes to populate targets if needed
-        const { data: classesData } = await supabase
-          .from('classes')
-          .select('name')
+        // 1. Öğretmenin atandığı aktif dersleri/müfredatları çekelim
+        const { data: coursesData } = await supabase
+          .from('courses')
+          .select('id, title, grade')
           .eq('teacher_id', user.id);
 
-        if (classesData && classesData.length > 0) {
-          setFormClass(classesData[0].name);
+        if (coursesData && coursesData.length > 0) {
+          setCourses(coursesData);
+          setSelectedCourseId(coursesData[0].id);
+          setFormClass(coursesData[0].title);
+        } else {
+          // Fallback to classes
+          const { data: classesData } = await supabase
+            .from('classes')
+            .select('name')
+            .eq('teacher_id', user.id);
+
+          if (classesData && classesData.length > 0) {
+            setFormClass(classesData[0].name);
+          }
+        }
+
+        // 2. events tablosundan bu öğretmene ait canlı dersleri ('meeting') çekelim
+        const { data: eventsData } = await supabase
+          .from('events')
+          .select('*, courses(title)')
+          .eq('type', 'meeting')
+          .eq('creator_id', user.id);
+
+        if (eventsData && eventsData.length > 0) {
+          const mapped: LiveLesson[] = eventsData.map(ev => {
+            const evDate = new Date(ev.event_date);
+            const dateStr = evDate.toISOString().split('T')[0];
+            const timeStr = `${evDate.getHours().toString().padStart(2, '0')}:${evDate.getMinutes().toString().padStart(2, '0')}`;
+            return {
+              id: ev.id,
+              title: ev.title,
+              date: dateStr,
+              time: timeStr,
+              link: ev.location || '#',
+              targetClass: ev.courses?.title || ev.grade || 'Genel Müfredat',
+              status: ev.status === 'approved' ? 'Yaklaşan' : 'Tamamlandı'
+            };
+          });
+          setLessons(mapped);
         }
       } catch (err) {
-        console.error("Error loading live lessons classes details:", err);
+        console.error("Error loading live lessons and courses details:", err);
       } finally {
         setLoading(false);
       }
     }
-    loadClasses();
+    loadData();
   }, []);
 
   // Simulator timer
@@ -130,22 +169,53 @@ export default function TeacherLiveLessonsPage() {
     return () => clearInterval(interval);
   }, [activeTab, selectedStudioLesson]);
 
-  const handleCreateLesson = () => {
+  const handleCreateLesson = async () => {
     if (!formTitle || !formDate || !formTime) {
       alert("Lütfen tüm alanları doldurun.");
       return;
     }
 
     const meetingUrl = `https://meet.fetih.edu/${formTitle.toLowerCase().replace(/ /g, '-')}`;
+    const matchedCourse = courses.find(c => c.id === selectedCourseId);
+    const targetClassName = matchedCourse ? matchedCourse.title : formClass;
+
     const newLesson: LiveLesson = {
       id: `l-${Date.now()}`,
       title: formTitle,
       date: formDate,
       time: formTime,
       link: meetingUrl,
-      targetClass: formClass,
+      targetClass: targetClassName,
       status: "Yaklaşan"
     };
+
+    // Veritabanına kaydet
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { data, error } = await supabase
+          .from('events')
+          .insert({
+            creator_id: user.id,
+            title: formTitle,
+            type: 'meeting',
+            event_date: `${formDate}T${formTime}:00`,
+            location: meetingUrl,
+            course_id: selectedCourseId || null,
+            status: 'approved'
+          })
+          .select()
+          .single();
+
+        if (error) {
+          console.warn("DB insert event error, falling back to local state:", error);
+        } else if (data) {
+          newLesson.id = data.id;
+        }
+      }
+    } catch (err) {
+      console.warn("Supabase integration error, using client preview fallback:", err);
+    }
 
     setLessons([newLesson, ...lessons]);
     setFormTitle("");
@@ -525,16 +595,32 @@ export default function TeacherLiveLessonsPage() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-slate-400">Hedef Sınıf / Grup</label>
-                <select 
-                  value={formClass}
-                  onChange={(e) => setFormClass(e.target.value)}
-                  className="bg-slate-950 border border-slate-850 rounded-xl py-2 px-3 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
-                >
-                  <option value="12-A Sayısal">12-A Sayısal</option>
-                  <option value="12-B Sayısal">12-B Sayısal</option>
-                  <option value="11-A TM">11-A TM</option>
-                </select>
+                <label className="text-xs font-bold text-slate-400">Hedef Müfredat / Ders</label>
+                {courses.length > 0 ? (
+                  <select 
+                    value={selectedCourseId}
+                    onChange={(e) => {
+                      setSelectedCourseId(e.target.value);
+                      const matched = courses.find(c => c.id === e.target.value);
+                      if (matched) setFormClass(matched.title);
+                    }}
+                    className="bg-slate-950 border border-slate-850 rounded-xl py-2 px-3 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+                  >
+                    {courses.map(c => (
+                      <option key={c.id} value={c.id}>{c.title} ({c.grade})</option>
+                    ))}
+                  </select>
+                ) : (
+                  <select 
+                    value={formClass}
+                    onChange={(e) => setFormClass(e.target.value)}
+                    className="bg-slate-950 border border-slate-850 rounded-xl py-2 px-3 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+                  >
+                    <option value="12-A Sayısal">12-A Sayısal</option>
+                    <option value="12-B Sayısal">12-B Sayısal</option>
+                    <option value="11-A TM">11-A TM</option>
+                  </select>
+                )}
               </div>
 
               <div className="p-3.5 bg-slate-950/60 border border-slate-850 rounded-xl flex items-start gap-3 mt-1 text-slate-500">

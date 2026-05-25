@@ -61,8 +61,8 @@ export async function signup(formData: FormData) {
 
   // Eğer kullanıcı rolü öğrenci ise, formdan gelen abonelik planını profiline işleyelim
   if (role === "student" && authData?.user) {
-    const planId = (formData.get("subscription_plan_id") as string) || "plan-tyt";
-    const planName = (formData.get("subscription_plan_name") as string) || "TYT Hazırlık Paketi";
+    const planId = (formData.get("subscription_plan_id") as string) || "plan-1-sinif";
+    const planName = (formData.get("subscription_plan_name") as string) || "1. Sınıf Paket Aboneliği";
 
     const { error: profileError } = await supabase
       .from("profiles")

@@ -9,47 +9,47 @@ import { useSearchParams } from "next/navigation";
 
 const PACKAGES = [
   {
-    id: "plan-tyt",
-    name: "TYT Hazırlık Paketi",
-    price: "499 ₺",
+    id: "plan-1-sinif",
+    name: "1. Sınıf Paket Aboneliği",
+    price: "299 ₺",
     period: "Aylık",
-    desc: "Tüm TYT konu anlatımları ve soru bankası",
+    desc: "1. sınıf seviyesine özel konu anlatımları ve eğlenceli dersler",
     icon: "sword",
     glow: "shadow-[0_0_15px_rgba(16,185,129,0.15)] border-emerald-500/30 text-emerald-400"
   },
   {
-    id: "plan-ayt",
-    name: "AYT Uzmanlık Paketi",
-    price: "599 ₺",
+    id: "plan-2-sinif",
+    name: "2. Sınıf Paket Aboneliği",
+    price: "299 ₺",
     period: "Aylık",
-    desc: "İleri düzey AYT dersleri ve analiz raporları",
+    desc: "2. sınıf düzeyine özel Türkçe, Matematik ve İngilizce dersleri",
     icon: "shield",
     glow: "shadow-[0_0_15px_rgba(6,182,212,0.15)] border-cyan-500/30 text-cyan-400"
   },
   {
-    id: "plan-vip",
-    name: "VIP Birebir Koçluk",
-    price: "2499 ₺",
+    id: "plan-3-sinif",
+    name: "3. Sınıf Paket Aboneliği",
+    price: "299 ₺",
     period: "Aylık",
-    desc: "Haftalık canlı 1-1 rehberlik ve özel çözüm",
-    icon: "crown",
-    glow: "shadow-[0_0_20px_rgba(139,92,246,0.2)] border-violet-500/40 text-violet-400"
-  },
-  {
-    id: "plan-camp",
-    name: "Canlı Soru Çözüm Kampı",
-    price: "799 ₺",
-    period: "Tek Seferlik",
-    desc: "Hızlandırılmış canlı kamplar ve soru bankası",
+    desc: "3. sınıf müfredatına uygun konu anlatımları ve akıllı testler",
     icon: "flame",
     glow: "shadow-[0_0_15px_rgba(249,115,22,0.15)] border-orange-500/30 text-orange-400"
   },
   {
-    id: "plan-premium",
-    name: "Premium Sınırsız Sistem",
-    price: "4999 ₺",
-    period: "Yıllık",
-    desc: "Tüm kurs, kamp ve sınavlara sınırsız erişim",
+    id: "plan-8-sinif",
+    name: "8. Sınıf LGS Hazırlık Paketi",
+    price: "499 ₺",
+    period: "Aylık",
+    desc: "Lise Geçiş Sınavı (LGS) dersleri, denemeler ve canlı soru çözümleri",
+    icon: "crown",
+    glow: "shadow-[0_0_20px_rgba(139,92,246,0.2)] border-violet-500/40 text-violet-400"
+  },
+  {
+    id: "plan-12-sinif",
+    name: "12. Sınıf YKS Hazırlık Paketi",
+    price: "599 ₺",
+    period: "Aylık",
+    desc: "YKS hazırlık konuları, deneme sınavı kulübü ve AI eksik analizi",
     icon: "sparkles",
     glow: "shadow-[0_0_25px_rgba(236,72,153,0.2)] border-pink-500/40 text-pink-400"
   }
@@ -62,7 +62,7 @@ function SignupForm() {
   
   const searchParams = useSearchParams();
   const urlPlan = searchParams.get("plan");
-  const [selectedPlanId, setSelectedPlanId] = useState("plan-tyt");
+  const [selectedPlanId, setSelectedPlanId] = useState("plan-1-sinif");
 
   // Sync plan from URL search parameters on load
   useEffect(() => {
@@ -80,7 +80,7 @@ function SignupForm() {
     if (selectedRole === "student") {
       formData.append("subscription_plan_id", selectedPlanId);
       const matchedPlan = PACKAGES.find(pkg => pkg.id === selectedPlanId);
-      formData.append("subscription_plan_name", matchedPlan ? matchedPlan.name : "TYT Hazırlık Paketi");
+      formData.append("subscription_plan_name", matchedPlan ? matchedPlan.name : "1. Sınıf Paket Aboneliği");
     }
     
     const result = await signup(formData);

@@ -7,8 +7,18 @@ import { ShieldAlert, Sparkles } from "lucide-react";
 
 export const PLAN_ENTITLEMENTS: Record<string, string[]> = {
   "free": ["video", "pdf", "quiz"],
-  "plan-tyt": ["video", "pdf", "quiz"],
-  "plan-ayt": ["video", "pdf", "quiz", "homework"],
+  "plan-1-sinif": ["video", "pdf", "quiz"],
+  "plan-2-sinif": ["video", "pdf", "quiz"],
+  "plan-3-sinif": ["video", "pdf", "quiz"],
+  "plan-4-sinif": ["video", "pdf", "quiz"],
+  "plan-5-sinif": ["video", "pdf", "quiz"],
+  "plan-6-sinif": ["video", "pdf", "quiz"],
+  "plan-7-sinif": ["video", "pdf", "quiz"],
+  "plan-8-sinif": ["video", "pdf", "quiz", "homework", "live_lesson"],
+  "plan-9-sinif": ["video", "pdf", "quiz", "homework"],
+  "plan-10-sinif": ["video", "pdf", "quiz", "homework"],
+  "plan-11-sinif": ["video", "pdf", "quiz", "homework"],
+  "plan-12-sinif": ["video", "pdf", "quiz", "homework", "live_lesson", "coaching", "club"],
   "plan-vip": ["video", "pdf", "quiz", "homework", "live_lesson", "coaching", "club"],
   "plan-camp": ["video", "pdf", "live_lesson"],
   "plan-premium": ["video", "pdf", "quiz", "homework", "live_lesson", "coaching", "club"]

@@ -41,9 +41,9 @@ export function useProgressionData(enabled: boolean = true) {
         level: query.data.level,
         leaguePoints: query.data.league_points,
         streak: query.data.streak,
-        subscriptionPlanId: query.data.subscription_plan_id || "plan-tyt",
-        subscriptionPlanName: query.data.subscription_plan_name || "TYT Hazırlık Paketi",
-        grade: query.data.grade || "İlkokul 1. Sınıf",
+        subscriptionPlanId: query.data.subscription_plan_id || "plan-1-sinif",
+        subscriptionPlanName: query.data.subscription_plan_name || "1. Sınıf Paket Aboneliği",
+        grade: query.data.grade || "1. Sınıf",
         subscriptionApprovedAt: query.data.subscription_approved_at || null,
         subscriptionExpiresAt: query.data.subscription_expires_at || null,
       });

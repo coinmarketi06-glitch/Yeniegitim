@@ -7,8 +7,11 @@ export const dynamic = "force-dynamic";
 
 // Sabit yedek plan/yetki eşleştirmesi (Veritabanı migration'ı henüz yapılmamışsa veya yedek olarak)
 const PLAN_ENTITLEMENT_FALLBACKS: Record<string, string[]> = {
-  "plan-tyt": ["video", "pdf", "quiz"],
-  "plan-ayt": ["video", "pdf", "quiz", "homework"],
+  "plan-1-sinif": ["video", "pdf", "quiz"],
+  "plan-2-sinif": ["video", "pdf", "quiz"],
+  "plan-3-sinif": ["video", "pdf", "quiz"],
+  "plan-8-sinif": ["video", "pdf", "quiz", "homework", "live_lesson"],
+  "plan-12-sinif": ["video", "pdf", "quiz", "homework", "live_lesson", "coaching", "club"],
   "plan-vip": ["video", "pdf", "quiz", "homework", "live_lesson", "coaching", "club"],
   "plan-camp": ["video", "pdf", "live_lesson"],
   "plan-premium": ["video", "pdf", "quiz", "homework", "live_lesson", "coaching", "club"]
@@ -52,8 +55,8 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Öğrenci profili bulunamadı." }, { status: 404 });
     }
 
-    const planId = profile.subscription_plan_id || "plan-tyt";
-    const studentGrade = profile.grade || "İlkokul 1. Sınıf";
+    const planId = profile.subscription_plan_id || "plan-1-sinif";
+    const studentGrade = profile.grade || "1. Sınıf";
 
     // 4. Veritabanından planın yetkilerini ve sınıf yetkilerini alalım
     let allowedTypes: string[] = [];
@@ -74,11 +77,11 @@ export async function GET(request: Request) {
       if (Array.isArray(planData.allowed_grades)) {
         allowedGrades = planData.allowed_grades;
       } else {
-        allowedGrades = ["İlkokul 1. Sınıf", "İlkokul 2. Sınıf", "İlkokul 3. Sınıf", "İlkokul 4. Sınıf"];
+        allowedGrades = ["1. Sınıf", "2. Sınıf", "3. Sınıf", "4. Sınıf", "8. Sınıf", "12. Sınıf"];
       }
     } else {
       allowedTypes = PLAN_ENTITLEMENT_FALLBACKS[planId] || ["video", "pdf", "quiz"];
-      allowedGrades = ["İlkokul 1. Sınıf", "İlkokul 2. Sınıf", "İlkokul 3. Sınıf", "İlkokul 4. Sınıf"];
+      allowedGrades = ["1. Sınıf", "2. Sınıf", "3. Sınıf", "4. Sınıf", "8. Sınıf", "12. Sınıf"];
     }
 
     // Sınıf düzeyi yetkisini denetle

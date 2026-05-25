@@ -48,7 +48,16 @@ export default function StudentProfilePage() {
     "İlkokul 1. Sınıf",
     "İlkokul 2. Sınıf",
     "İlkokul 3. Sınıf",
-    "İlkokul 4. Sınıf"
+    "İlkokul 4. Sınıf",
+    "Ortaokul 5. Sınıf",
+    "Ortaokul 6. Sınıf",
+    "Ortaokul 7. Sınıf",
+    "Ortaokul 8. Sınıf",
+    "9. Sınıf",
+    "10. Sınıf",
+    "11. Sınıf",
+    "12. Sınıf",
+    "Mezun"
   ]);
 
   // YKS Targets
@@ -82,12 +91,21 @@ export default function StudentProfilePage() {
         if (data && data.allowed_grades && Array.isArray(data.allowed_grades) && data.allowed_grades.length > 0) {
           setGradePool(data.allowed_grades);
         } else {
-          // Varsayılan İlkokul sınıfları (Fallback)
+          // Varsayılan Sınıflar (Fallback)
           setGradePool([
             "İlkokul 1. Sınıf",
             "İlkokul 2. Sınıf",
             "İlkokul 3. Sınıf",
-            "İlkokul 4. Sınıf"
+            "İlkokul 4. Sınıf",
+            "Ortaokul 5. Sınıf",
+            "Ortaokul 6. Sınıf",
+            "Ortaokul 7. Sınıf",
+            "Ortaokul 8. Sınıf",
+            "9. Sınıf",
+            "10. Sınıf",
+            "11. Sınıf",
+            "12. Sınıf",
+            "Mezun"
           ]);
         }
       } catch (err) {

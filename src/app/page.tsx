@@ -41,54 +41,34 @@ interface Plan {
 
 const DEFAULT_PLANS: Plan[] = [
   {
-    id: "plan-tyt",
-    name: "TYT Hazırlık Paketi",
-    price: 499,
+    id: "plan-1-sinif",
+    name: "1. Sınıf Paket Aboneliği",
+    price: 299,
     period: "Aylık",
     status: "active",
     subscribers: 1420,
-    description: "Tüm TYT konu anlatımları, soru bankası erişimi ve haftalık denemeler.",
-    features: ["Tüm TYT Konuları", "10,000+ Soru Çözümü", "Yapay Zeka Çalışma Programı", "Haftalık TYT Denemeleri"]
+    description: "1. sınıf düzeyine özel, interaktif konu anlatımları ve eğlenceli görsel dersler.",
+    features: ["Tüm 1. Sınıf Dersleri", "Özel Görsel Dokümanlar", "AI Destekli Akıllı Takip", "Eğlenceli Günlük Görevler"]
   },
   {
-    id: "plan-ayt",
-    name: "AYT Uzmanlık Paketi",
-    price: 599,
+    id: "plan-8-sinif",
+    name: "8. Sınıf LGS Hazırlık Paketi",
+    price: 499,
     period: "Aylık",
     status: "active",
     subscribers: 980,
-    description: "İleri düzey AYT dersleri, özel alan denemeleri ve detaylı rehberlik videoları.",
-    features: ["Sayısal/Sözel/EA AYT Konuları", "Gelişmiş Soru Çözümleri", "Konu Analiz Raporları", "Canlı Soru Çözüm Odaları"]
+    description: "Lise Geçiş Sınavı (LGS) için kapsamlı hazırlık programı ve deneme kulübü.",
+    features: ["Tüm LGS Müfredatı", "Türkiye Geneli Denemeler", "Canlı Soru Çözüm Etkinlikleri", "Detaylı Kazanım Raporları"]
   },
   {
-    id: "plan-vip",
-    name: "VIP Birebir Koçluk",
-    price: 2499,
+    id: "plan-12-sinif",
+    name: "12. Sınıf YKS Hazırlık Paketi",
+    price: 599,
     period: "Aylık",
     status: "active",
-    subscribers: 155,
-    description: "Haftalık canlı 1-1 rehber öğretmen görüşmeleri ve kişiye özel günlük takip planları.",
-    features: ["Haftalık 1-1 Canlı Görüşme", "Özel Veli Bilgilendirme Portalı", "7/24 Rehberlik Desteği", "Özel Çözüm Kampları"]
-  },
-  {
-    id: "plan-camp",
-    name: "Canlı Soru Çözüm Kampı",
-    price: 799,
-    period: "Tek Seferlik",
-    status: "active",
-    subscribers: 410,
-    description: "Sınav öncesi hızlandırılmış canlı konu tekrarları ve soru çözüm kampları.",
-    features: ["50 Saat Canlı Yayın", "Geçmiş Yayın Kayıtları", "Kamp Özel PDF Dökümanları", "Öğretmen Soru-Cevap Grubu"]
-  },
-  {
-    id: "plan-premium",
-    name: "Premium Sınırsız Sistem",
-    price: 4999,
-    period: "Yıllık",
-    status: "active",
     subscribers: 630,
-    description: "Platformdaki tüm kurslar, sınavlar, canlı kamplar ve soru bankalarına sınırsız erişim.",
-    features: ["Tüm Kurs & Kamplara Erişim", "Tüm Canlı Ders & Replayler", "Sınırsız Soru Bankası & AI Çözüm", "VIP Rehberlik Desteği"]
+    description: "YKS hazırlık konuları, deneme sınavı kulübü ve yapay zeka destekli eksik analizi.",
+    features: ["Tüm 12. Sınıf Konuları", "YKS Derece Kampı Dersleri", "Yapay Zeka Destekli Analiz", "Uzman Canlı Rehberlik"]
   }
 ];
 

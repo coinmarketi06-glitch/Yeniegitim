@@ -89,9 +89,9 @@ export default function BildirimlerPage() {
       let query = supabase.from('profiles').select('id');
       
       if (segment === "Premium Üyeler") {
-        query = query.eq('is_premium', true);
+        query = query.neq('subscription_plan_id', 'free').not('subscription_plan_id', 'is', null);
       } else if (segment === "VIP Koçluk Öğrencileri") {
-        query = query.eq('is_premium', true);
+        query = query.eq('subscription_plan_id', 'plan-vip');
       }
       
       // Map Turkish UI roles to actual English database roles
