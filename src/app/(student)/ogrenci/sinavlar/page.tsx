@@ -598,7 +598,7 @@ export default function StudentExamsPage() {
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {activeQuestions[currentIdx].options.map((option, idx) => {
+                      {activeQuestions[currentIdx].options.map((option: string, idx: number) => {
                         const isSelected = answers[activeQuestions[currentIdx].id] === option;
                         const optImages = activeQuestions[currentIdx].optImageUrls;
                         const optImg = optImages && optImages[idx];
