@@ -1169,7 +1169,7 @@ export default function TeacherExamsPage() {
                       </div>
 
                     </div>
-                  ))}
+                  )}
                 </div>
               </div>
             </div>
