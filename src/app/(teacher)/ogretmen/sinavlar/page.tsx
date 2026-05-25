@@ -398,17 +398,19 @@ export default function TeacherExamsPage() {
   };
 
   const handleToggleStatus = async (id: string) => {
-    let nextStatus: "Yayında" | "Taslak" = "Taslak";
+    const targetExam = exams.find(ex => ex.id === id);
+    if (!targetExam) return;
+    const nextStatus: "Yayında" | "Taslak" = targetExam.status === "Yayında" ? "Taslak" : "Yayında";
+
     setExams(exams.map(ex => {
       if (ex.id === id) {
-        nextStatus = ex.status === "Yayında" ? "Taslak" : "Yayında";
         return { ...ex, status: nextStatus };
       }
       return ex;
     }));
 
     if (selectedExam?.id === id) {
-      setSelectedExam(prev => prev ? { ...prev, status: prev.status === "Yayında" ? "Taslak" : "Yayında" } : null);
+      setSelectedExam(prev => prev ? { ...prev, status: nextStatus } : null);
     }
 
     // Supabase
