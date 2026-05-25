@@ -9,11 +9,25 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
+interface FormQuestion {
+  id: string;
+  type?: "multiple-choice" | "multiple-choice-image" | "true-false" | "open-ended";
+  subject: string;
+  content: string;
+  qImageUrl?: string;
+  optImageUrls?: string[];
+  options: string[];
+  correctAnswer: string;
+  solution: string;
+  showQImage?: boolean;
+  showOptImages?: boolean;
+}
+
 interface Exam {
   id: string;
   title: string;
   category: string;
-  type: "LGS" | "YKS";
+  type: "LGS" | "YKS" | "TYT" | "AYT";
   duration: number; // minutes
   status: "Yayında" | "Taslak";
   course_id: string;
@@ -21,6 +35,7 @@ interface Exam {
   avgScore: number;
   completedCount: number;
   questionAnalysis: { qNo: number; successRate: number; topic: string }[];
+  questions?: FormQuestion[];
 }
 
 export default function TeacherExamsPage() {
@@ -37,24 +52,11 @@ export default function TeacherExamsPage() {
   const [selectedSectionId, setSelectedSectionId] = useState("");
   const [formTitle, setFormTitle] = useState("");
   const [formCategory, setFormCategory] = useState("Matematik");
-  const [formType, setFormType] = useState<"LGS" | "YKS">("YKS");
+  const [formType, setFormType] = useState<"LGS" | "YKS" | "TYT" | "AYT">("YKS");
   const [formDuration, setFormDuration] = useState(135);
   const [formStatus, setFormStatus] = useState<"Yayında" | "Taslak">("Taslak");
 
   // Dynamic Question Builder states
-  interface FormQuestion {
-    id: string;
-    type?: "multiple-choice" | "multiple-choice-image" | "true-false" | "open-ended";
-    subject: string;
-    content: string;
-    qImageUrl?: string;
-    optImageUrls?: string[];
-    options: string[];
-    correctAnswer: string;
-    solution: string;
-    showQImage?: boolean;
-    showOptImages?: boolean;
-  }
 
   const [formQuestions, setFormQuestions] = useState<FormQuestion[]>([
     {
