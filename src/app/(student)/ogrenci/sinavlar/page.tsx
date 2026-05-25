@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { 
   FileText, Clock, Award, Shield, CheckCircle, XCircle, ChevronLeft, 
   ChevronRight, Bookmark, ArrowLeft, RefreshCw, BarChart3, AlertCircle, BookOpen, Lock, Sparkles,
-  ChevronDown
+  ChevronDown, Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
