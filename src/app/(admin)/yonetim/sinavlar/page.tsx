@@ -124,6 +124,8 @@ export default function ExamsPage() {
   const [draggingPlanId, setDraggingPlanId] = useState<string | null>(null);
   const [draggedOverPlanIdForPlanSort, setDraggedOverPlanIdForPlanSort] = useState<string | null>(null);
 
+  const selectedCourse = courses.find(c => c.id === selectedCourseId);
+
   const mockPlans = [
     { id: "plan-tyt", name: "TYT Hazırlık Paketi", price: 499 },
     { id: "plan-ayt", name: "AYT Uzmanlık Paketi", price: 599 },
