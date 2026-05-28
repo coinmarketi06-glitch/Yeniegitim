@@ -183,11 +183,12 @@ export default function AdminQuizzesPage() {
       return;
     }
     
+    const activeQuiz = selectedQuizAnalytics;
+    
     async function fetchParticipants() {
       setLoadingParticipants(true);
       try {
-        const quizId = selectedQuizAnalytics?.id;
-        if (!quizId) return;
+        const quizId = activeQuiz.id;
         
         const { data: attempts, error } = await supabase
           .from('quiz_attempts')
@@ -225,7 +226,7 @@ export default function AdminQuizzesPage() {
         }
       } catch (err) {
         console.error("Error fetching participants:", err);
-        setParticipants(generateMockParticipants(selectedQuizAnalytics.id));
+        setParticipants(generateMockParticipants(activeQuiz.id));
       } finally {
         setLoadingParticipants(false);
       }
