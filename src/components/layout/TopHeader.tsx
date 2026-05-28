@@ -43,7 +43,7 @@ export function TopHeader({ role }: TopHeaderProps) {
   if (normalizedRole === "parent") {
     return (
       <header className="md:hidden sticky top-0 z-30 bg-slate-900/90 backdrop-blur-xl border-b border-white/5 px-6 py-4 flex justify-between items-center">
-        <span className="text-xl font-bold tracking-tight text-white">Fetih<span className="text-cyan-500 font-light">Veli</span></span>
+        <span className="text-xl font-bold tracking-tight text-white">KapasiteMax<span className="text-cyan-500 font-light"> Veli</span></span>
         <NotificationCenter userId={user?.id} />
       </header>
     );

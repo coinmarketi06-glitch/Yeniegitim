@@ -21,7 +21,7 @@ export default function LessonViewPage() {
 
   // Dynamic States
   const [material, setMaterial] = useState<any>(null);
-  const [teacherName, setTeacherName] = useState<string>("Bilinir Öğretmen");
+  const [teacherName, setTeacherName] = useState<string>("KapasiteMax Öğretmen");
   const [className, setClassName] = useState<string>("Ortak Sınıf");
   const [subjectName, setSubjectName] = useState<string>("Genel Ders");
   const [loading, setLoading] = useState(true);

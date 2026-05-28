@@ -21,7 +21,7 @@ export default function KVKK() {
 
         <div className="prose prose-slate prose-lg max-w-none text-slate-600 space-y-6">
           <p>
-            Veri Sorumlusu sıfatıyla Bilinir Eğitim Teknolojileri ("Şirket") olarak, kişisel verilerinizin güvenliği hususuna azami hassasiyet göstermekteyiz.
+            Veri Sorumlusu sıfatıyla KapasiteMax Eğitim Teknolojileri ("Şirket") olarak, kişisel verilerinizin güvenliği hususuna azami hassasiyet göstermekteyiz.
           </p>
           <h3 className="text-xl font-bold text-slate-900">Kişisel Verilerin İşlenme Amacı</h3>
           <p>Kişisel verileriniz, platform üzerinden eğitim hizmetlerinin sunulması, yarışma/lig altyapılarının işletilmesi, kullanıcı performans analizlerinin (YKS/LGS vb.) yapılması amaçlarıyla işlenmektedir.</p>

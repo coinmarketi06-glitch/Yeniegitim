@@ -26,9 +26,9 @@ export async function GET() {
     }
   });
 
-  const email = process.env.ADMIN_DEV_EMAIL || "admin@fetih.com";
+  const email = process.env.ADMIN_DEV_EMAIL || "admin@kapasitemax.com";
   const password = process.env.ADMIN_DEV_PASSWORD || crypto.randomBytes(16).toString("hex");
-  const fullName = "Admin Komutan";
+  const fullName = "KapasiteMax Yönetici";
 
   try {
     // 1. Önce kullanıcının zaten var olup olmadığını kontrol edelim

@@ -18,6 +18,7 @@ export default function TeachersPage() {
   const [adminNote, setAdminNote] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [selectedTeacherPlans, setSelectedTeacherPlans] = useState<string[]>([]);
+  const [selectedTeacherGrade, setSelectedTeacherGrade] = useState<string>("all");
 
   const supabase = createClient();
 
@@ -245,6 +246,21 @@ export default function TeachersPage() {
     }
   };
 
+  const getTeacherCountByGrade = (gradeId: string) => {
+    if (gradeId === "all") return teachers.length;
+    if (gradeId === "other") {
+      return teachers.filter(t => {
+        const plans = (t.subscription_plan_id || "").split(",").map((p: string) => p.trim()).filter(Boolean);
+        const knownPlans = ["plan-1-sinif", "plan-2-sinif", "plan-3-sinif", "plan-8-sinif", "plan-12-sinif"];
+        return !plans.some((p: string) => knownPlans.includes(p));
+      }).length;
+    }
+    return teachers.filter(t => {
+      const plans = (t.subscription_plan_id || "").split(",").map((p: string) => p.trim()).filter(Boolean);
+      return plans.includes(gradeId);
+    }).length;
+  };
+
   const filteredTeachers = teachers.filter(t => {
     const matchesSearch = 
       t.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -252,6 +268,16 @@ export default function TeachersPage() {
       t.branch.toLowerCase().includes(searchQuery.toLowerCase());
 
     if (!matchesSearch) return false;
+
+    if (selectedTeacherGrade !== "all") {
+      const plans = (t.subscription_plan_id || "").split(",").map((p: string) => p.trim()).filter(Boolean);
+      if (selectedTeacherGrade === "other") {
+        const knownPlans = ["plan-1-sinif", "plan-2-sinif", "plan-3-sinif", "plan-8-sinif", "plan-12-sinif"];
+        if (plans.some((p: string) => knownPlans.includes(p))) return false;
+      } else {
+        if (!plans.includes(selectedTeacherGrade)) return false;
+      }
+    }
 
     if (activeTab === "pending") return t.status === "pending";
     if (activeTab === "active") return t.status === "active";
@@ -293,6 +319,54 @@ export default function TeachersPage() {
             <CheckCircle className="w-5 h-5" /> {successMsg}
           </div>
         )}
+
+        {/* Öğretmen Sınıf Kartları */}
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-black uppercase text-indigo-400 tracking-wider">Yetkili Sınıf Kategorileri</span>
+            <div className="h-[1px] flex-1 bg-gradient-to-r from-indigo-500/20 to-transparent"></div>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-4">
+            
+            {[
+              { id: "all", name: "Tüm Sınıflar", icon: <Users className="w-5 h-5" /> },
+              { id: "plan-1-sinif", name: "İlkokul 1. Sınıf", icon: <BookOpen className="w-4 h-4" /> },
+              { id: "plan-2-sinif", name: "İlkokul 2. Sınıf", icon: <BookOpen className="w-4 h-4" /> },
+              { id: "plan-3-sinif", name: "İlkokul 3. Sınıf", icon: <BookOpen className="w-4 h-4" /> },
+              { id: "plan-8-sinif", name: "Ortaokul 8. Sınıf", icon: <Award className="w-4 h-4" /> },
+              { id: "plan-12-sinif", name: "12. Sınıf & Mezun", icon: <Award className="w-4 h-4" /> },
+              { id: "other", name: "Sınıfsız / Diğer", icon: <ShieldAlert className="w-4 h-4" /> }
+            ].map((grade) => {
+              const isSelected = selectedTeacherGrade === grade.id;
+              const count = getTeacherCountByGrade(grade.id);
+              return (
+                <div 
+                  key={grade.id}
+                  onClick={() => setSelectedTeacherGrade(grade.id)}
+                  className={`group p-4 rounded-2xl border transition-all duration-300 flex flex-col justify-between gap-4 cursor-pointer relative overflow-hidden ${
+                    isSelected 
+                      ? "bg-indigo-500/5 border-indigo-500/40 shadow-[0_0_20px_rgba(99,102,241,0.15)] text-white" 
+                      : "bg-slate-900/50 border-white/5 text-slate-400 hover:border-slate-800 hover:bg-slate-900"
+                  }`}
+                >
+                  <div className="flex justify-between items-start">
+                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${isSelected ? "bg-indigo-500/20 text-indigo-400" : "bg-slate-950 text-slate-500 group-hover:text-slate-350"}`}>
+                      {grade.icon}
+                    </div>
+                    {isSelected && (
+                      <span className="w-2 h-2 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(99,102,241,0.8)]"></span>
+                    )}
+                  </div>
+                  <div>
+                    <span className={`text-xs font-bold block truncate transition-colors ${isSelected ? "text-white" : "text-slate-300 group-hover:text-white"}`} title={grade.name}>{grade.name}</span>
+                    <span className="text-[10px] text-slate-500 font-mono mt-0.5 block">{count} Öğretmen</span>
+                  </div>
+                </div>
+              );
+            })}
+
+          </div>
+        </div>
 
         {/* Search & Tabs */}
         <div className="bg-slate-900 border border-white/5 rounded-2xl p-4 flex flex-col md:flex-row gap-4 justify-between items-center">

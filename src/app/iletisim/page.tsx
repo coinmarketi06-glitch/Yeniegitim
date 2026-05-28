@@ -22,7 +22,7 @@ export default function Iletisim() {
                 <div className="w-12 h-12 bg-indigo-50 rounded-full flex items-center justify-center text-indigo-600"><Mail className="w-5 h-5"/></div>
                 <div>
                   <div className="text-sm text-slate-500 font-semibold">E-Posta</div>
-                  <div className="font-bold text-slate-900">destek@bilinir.com.tr</div>
+                  <div className="font-bold text-slate-900">destek@kapasitemax.com.tr</div>
                 </div>
               </div>
               <div className="flex items-center gap-4">

@@ -93,8 +93,8 @@ function SignupForm() {
   }
 
   const roles = [
-    { id: "student", label: "ÖĞRENCİ", desc: "Savaşlara Katıl" },
-    { id: "teacher", label: "ÖĞRETMEN", desc: "Görev Ver" },
+    { id: "student", label: "ÖĞRENCİ", desc: "Derse Katıl" },
+    { id: "teacher", label: "ÖĞRETMEN", desc: "Ders Ver" },
     { id: "parent", label: "VELİ", desc: "Gelişimi İzle" }
   ];
 
@@ -104,8 +104,8 @@ function SignupForm() {
         <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-emerald-500/30 mb-6">
           <Shield className="w-10 h-10 text-white" />
         </div>
-        <h1 className="text-3xl font-black tracking-widest text-white uppercase">YENİ BİRLİK</h1>
-        <p className="text-slate-400 mt-2">Fetih ordusuna katıl ve efsaneni yaz</p>
+        <h1 className="text-3xl font-black tracking-widest text-white uppercase">YENİ ÜYELİK</h1>
+        <p className="text-slate-400 mt-2">KapasiteMax ailesine katıl ve eğitimine başla</p>
       </div>
 
       <form action={handleSubmit} className="space-y-6">
@@ -117,7 +117,7 @@ function SignupForm() {
 
         {/* Role Selection */}
         <div className="space-y-3">
-          <label className="text-sm font-bold text-slate-300 uppercase tracking-wider">Birlik Türü (Rol)</label>
+          <label className="text-sm font-bold text-slate-300 uppercase tracking-wider">Hesap Türü (Rol)</label>
           <div className="grid grid-cols-3 gap-4">
             {roles.map(role => (
               <button
@@ -146,7 +146,7 @@ function SignupForm() {
               type="text" 
               required
               className="w-full bg-slate-900/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all text-sm font-semibold"
-              placeholder="Örn: Alparslan"
+              placeholder="Örn: Selin Yılmaz"
             />
           </div>
 
@@ -157,7 +157,7 @@ function SignupForm() {
               type="email" 
               required
               className="w-full bg-slate-900/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all text-sm font-semibold"
-              placeholder="komutan@fetih.com"
+              placeholder="ogrenci@kapasitemax.com"
             />
           </div>
         </div>
@@ -180,11 +180,11 @@ function SignupForm() {
             <div className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-cyan-400 animate-pulse" />
               <label className="text-sm font-bold text-slate-300 uppercase tracking-wider">
-                Savaş Planını Seç (Abonelik Paketi)
+                Eğitim Paketini Seç (Abonelik Paketi)
               </label>
             </div>
             <p className="text-xs text-slate-400">
-              Kayıt işleminden sonra seçtiğin paketteki eğitim içeriklerine ve lig savaşlarına anında erişebileceksin.
+              Kayıt işleminden sonra seçtiğin paketteki eğitim içeriklerine anında erişebileceksin.
             </p>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[320px] overflow-y-auto pr-1">
@@ -241,12 +241,12 @@ function SignupForm() {
         )}
 
         <Button type="submit" disabled={isLoading} className="w-full py-4 text-lg mt-6 shadow-cyan-500/25">
-          {isLoading ? "ORDUYA KATILINIYOR..." : "ORDUYA KATIL"}
+          {isLoading ? "KAYIT OLUNUYOR..." : "KAYIT OL"}
         </Button>
       </form>
 
       <div className="mt-8 text-center text-sm text-slate-400">
-        Zaten bir komutansan, {" "}
+        Zaten bir hesabınız varsa, {" "}
         <Link href="/login" className="text-cyan-400 hover:text-cyan-300 font-bold">
           GİRİŞ YAP
         </Link>

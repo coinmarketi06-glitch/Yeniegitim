@@ -21,7 +21,7 @@ export default function GizlilikPolitikasi() {
 
         <div className="prose prose-slate prose-lg max-w-none text-slate-600 space-y-6">
           <p>
-            Bilinir Eğitim Teknolojileri olarak, kullanıcılarımızın gizliliğini korumayı en üst düzeyde önemsiyoruz. Bu sayfa, kişisel bilgilerinizin nasıl toplandığını ve kullanıldığını açıklar.
+            KapasiteMax Eğitim Teknolojileri olarak, kullanıcılarımızın gizliliğini korumayı en üst düzeyde önemsiyoruz. Bu sayfa, kişisel bilgilerinizin nasıl toplandığını ve kullanıldığını açıklar.
           </p>
           <h3 className="text-xl font-bold text-slate-900">1. Toplanan Bilgiler</h3>
           <p>Sisteme üye olurken sağladığınız ad, soyad, e-posta adresi, okul bilgisi ve eğitim durumu gibi bilgiler, yalnızca size daha iyi bir deneyim sunmak amacıyla toplanmaktadır.</p>

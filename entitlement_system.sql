@@ -80,7 +80,7 @@ CREATE POLICY "Sadece admin plan_contents düzenleyebilir" ON public.plan_conten
 -- Sınıf oluşturmak gerekirse önce schools ve classes tablolarına ekleme yapalım:
 
 INSERT INTO public.schools (id, name, city, package_type, status)
-VALUES ('00000000-0000-0000-0000-000000000001', 'Bilinir Online Akademi', 'İstanbul', 'Enterprise', 'active')
+VALUES ('00000000-0000-0000-0000-000000000001', 'KapasiteMax Online Akademi', 'İstanbul', 'Enterprise', 'active')
 ON CONFLICT (id) DO NOTHING;
 
 -- Ahmet Yılmaz isimli mock öğretmen profili yoksa oluşturalım (UUID'si sabit olsun)
@@ -118,7 +118,7 @@ VALUES (
   '10000000-0000-0000-0000-000000000002',
   'İslamiyet Öncesi Türk Tarihi - Ders Notu',
   'pdf',
-  'https://bilinir-storage.s3.amazonaws.com/tarih-ders1.pdf',
+  'https://kapasitemax-storage.s3.amazonaws.com/tarih-ders1.pdf',
   'İslamiyet öncesi kurulan ilk Türk devletleri, Orta Asya göçleri ve kültür uygarlık konusu detaylı özet PDF.',
   '{"page_count": 12, "level": "Tüm Düzeyler", "course_id": "c1"}'::jsonb
 ) ON CONFLICT (id) DO NOTHING;
@@ -154,7 +154,7 @@ VALUES (
   '10000000-0000-0000-0000-000000000001',
   'Kişiye Özel YKS Haftalık Takip Şablonu',
   'coaching',
-  'https://bilinir-storage.s3.amazonaws.com/kocluk-takip.pdf',
+  'https://kapasitemax-storage.s3.amazonaws.com/kocluk-takip.pdf',
   'Haftalık bazda hedeflerinizin, çözdüğünüz soru sayılarının ve yanlış analizlerinizin takip edildiği VIP koçluk dökümanı.',
   '{"page_count": 2, "level": "Kişiye Özel", "course_id": "c2"}'::jsonb
 ) ON CONFLICT (id) DO NOTHING;

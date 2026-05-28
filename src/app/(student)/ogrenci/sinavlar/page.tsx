@@ -489,10 +489,7 @@ export default function StudentExamsPage() {
                                         {sectionExams.map(exam => (
                                           <div key={exam.id} className="bg-[#050814] border border-white/5 hover:border-indigo-500/20 rounded-2xl p-4 flex flex-col justify-between transition-all group shadow-md">
                                             <div>
-                                              <div className="flex justify-between items-center mb-3">
-                                                <span className="text-[8px] font-black bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2.5 py-0.5 rounded-full uppercase tracking-widest">
-                                                  {exam.type} FORMATI
-                                                </span>
+                                              <div className="flex justify-end items-center mb-3">
                                                 <span className="text-[9px] text-slate-500 font-bold flex items-center gap-1">
                                                   <Clock className="w-3 h-3" /> {exam.duration} Dakika
                                                 </span>

@@ -344,7 +344,7 @@ export default function SimuleOdemePage() {
             <div className="bg-slate-950/60 border border-white/5 p-4 rounded-2xl my-6 space-y-2 text-xs">
               <div className="flex justify-between">
                 <span className="text-slate-500">Üye İşyeri:</span>
-                <span className="font-bold text-slate-300">Bilinir Eğitim A.Ş.</span>
+                <span className="font-bold text-slate-300">KapasiteMax Eğitim A.Ş.</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">İşlem Tutarı:</span>

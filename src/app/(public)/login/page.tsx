@@ -33,8 +33,8 @@ export default function LoginPage() {
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-cyan-500/30 mb-6">
             <Shield className="w-10 h-10 text-white" />
           </div>
-          <h1 className="text-3xl font-black tracking-widest text-white uppercase">FETİH'E GİRİŞ</h1>
-          <p className="text-slate-400 mt-2">Macerana kaldığın yerden devam et</p>
+          <h1 className="text-3xl font-black tracking-widest text-white uppercase">KAPASİTEMAX'A GİRİŞ</h1>
+          <p className="text-slate-400 mt-2">Eğitimine kaldığın yerden devam et</p>
         </div>
 
         <form action={handleSubmit} className="space-y-6">
@@ -51,7 +51,7 @@ export default function LoginPage() {
               type="email" 
               required
               className="w-full bg-slate-900/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all"
-              placeholder="komutan@fetih.com"
+              placeholder="ogrenci@kapasitemax.com"
             />
           </div>
 
@@ -75,7 +75,7 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-8 text-center text-sm text-slate-400">
-          Ordumuza henüz katılmadın mı?{" "}
+          Sistemimize henüz katılmadın mı?{" "}
           <Link href="/signup" className="text-cyan-400 hover:text-cyan-300 font-bold">
             KAYIT OL
           </Link>

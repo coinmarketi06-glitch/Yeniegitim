@@ -30,13 +30,13 @@ interface AuditLog {
 
 export default function AuditLogsPage() {
   const [logs, setLogs] = useState<AuditLog[]>([
-    { id: "log-1", actionType: "finance", description: "TRX-1029 nolu ödeme için 1250 TL Refund (İade) işlemi onaylandı.", user: "Admin (admin@fetih.com)", date: "Bugün, 14:10:45", ip: "192.168.1.45", device: "Chrome 124 / Windows 11" },
-    { id: "log-2", actionType: "user_management", description: "Öğretmen Başvurusu Kabul Edildi: Ahmet Yılmaz (Fizik)", user: "Admin (admin@fetih.com)", date: "Bugün, 13:05:20", ip: "192.168.1.45", device: "Chrome 124 / Windows 11" },
-    { id: "log-3", actionType: "auth", description: "Manuel Premium Yetkisi Tanımlandı: Mert Karaca (Öğrenci)", user: "Admin (admin@fetih.com)", date: "Bugün, 11:22:15", ip: "192.168.1.45", device: "Chrome 124 / Windows 11" },
-    { id: "log-4", actionType: "course", description: "Matematik Türev Kampı Yayına Alındı (Kurs Aktifleştirildi)", user: "Admin (admin@fetih.com)", date: "Dün, 18:40:02", ip: "192.168.1.45", device: "Safari / macOS" },
-    { id: "log-5", actionType: "exam", description: "Deneme Sınavı Silindi: TYT Kimya Sıfır Denemesi #4", user: "Admin (admin@fetih.com)", date: "Dün, 15:20:10", ip: "85.105.42.12", device: "Firefox / Ubuntu Linux" },
-    { id: "log-6", actionType: "auth", description: "Kullanıcı Banlandı: kopya_adayi_12 (Öğrenci)", user: "Admin (admin@fetih.com)", date: "19 Mayıs, 14:35:18", ip: "192.168.1.45", device: "Chrome 124 / Windows 11" },
-    { id: "log-7", actionType: "finance", description: "Manuel 90 Günlük Abonelik Hediye Edildi: Selin M. (Veli)", user: "Admin (admin@fetih.com)", date: "18 Mayıs, 10:15:30", ip: "85.105.42.12", device: "Firefox / Ubuntu Linux" }
+    { id: "log-1", actionType: "finance", description: "TRX-1029 nolu ödeme için 1250 TL Refund (İade) işlemi onaylandı.", user: "Admin (admin@kapasitemax.com)", date: "Bugün, 14:10:45", ip: "192.168.1.45", device: "Chrome 124 / Windows 11" },
+    { id: "log-2", actionType: "user_management", description: "Öğretmen Başvurusu Kabul Edildi: Ahmet Yılmaz (Fizik)", user: "Admin (admin@kapasitemax.com)", date: "Bugün, 13:05:20", ip: "192.168.1.45", device: "Chrome 124 / Windows 11" },
+    { id: "log-3", actionType: "auth", description: "Manuel Premium Yetkisi Tanımlandı: Mert Karaca (Öğrenci)", user: "Admin (admin@kapasitemax.com)", date: "Bugün, 11:22:15", ip: "192.168.1.45", device: "Chrome 124 / Windows 11" },
+    { id: "log-4", actionType: "course", description: "Matematik Türev Kampı Yayına Alındı (Kurs Aktifleştirildi)", user: "Admin (admin@kapasitemax.com)", date: "Dün, 18:40:02", ip: "192.168.1.45", device: "Safari / macOS" },
+    { id: "log-5", actionType: "exam", description: "Deneme Sınavı Silindi: TYT Kimya Sıfır Denemesi #4", user: "Admin (admin@kapasitemax.com)", date: "Dün, 15:20:10", ip: "85.105.42.12", device: "Firefox / Ubuntu Linux" },
+    { id: "log-6", actionType: "auth", description: "Kullanıcı Banlandı: kopya_adayi_12 (Öğrenci)", user: "Admin (admin@kapasitemax.com)", date: "19 Mayıs, 14:35:18", ip: "192.168.1.45", device: "Chrome 124 / Windows 11" },
+    { id: "log-7", actionType: "finance", description: "Manuel 90 Günlük Abonelik Hediye Edildi: Selin M. (Veli)", user: "Admin (admin@kapasitemax.com)", date: "18 Mayıs, 10:15:30", ip: "85.105.42.12", device: "Firefox / Ubuntu Linux" }
   ]);
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -225,7 +225,7 @@ export default function AuditLogsPage() {
         <div className="bg-slate-900/60 border border-white/5 rounded-3xl overflow-hidden shadow-2xl backdrop-blur-sm">
           <div className="p-4 bg-slate-950/80 border-b border-white/5 flex items-center gap-2">
             <Terminal className="w-4 h-4 text-emerald-400 animate-pulse" />
-            <span className="font-mono text-xs text-emerald-400 font-bold">root@fetih_main_server:~/audit_logs# tail -f raw_events.log</span>
+            <span className="font-mono text-xs text-emerald-400 font-bold">root@kapasitemax_main_server:~/audit_logs# tail -f raw_events.log</span>
           </div>
 
           <div className="overflow-x-auto">

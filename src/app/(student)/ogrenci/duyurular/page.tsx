@@ -31,7 +31,7 @@ const DEFAULT_ANNOUNCEMENTS: Announcement[] = [
     type: "alert",
     read: false,
     link: "/ogrenci/savas",
-    created_at: new Date(Date.now() - 1000 * 60 * 35).toISOString(), // 35 min ago
+    created_at: "2026-05-27T15:45:00.000Z", // 35 min ago
     sender_name: "Sistem Yöneticisi",
     sender_role: "Admin",
     category: "Sınav"
@@ -43,7 +43,7 @@ const DEFAULT_ANNOUNCEMENTS: Announcement[] = [
     type: "course",
     read: false,
     link: "/ogrenci/ders/1",
-    created_at: new Date(Date.now() - 1000 * 60 * 180).toISOString(), // 3 hours ago
+    created_at: "2026-05-27T13:20:00.000Z", // 3 hours ago
     sender_name: "Ahmet Yılmaz",
     sender_role: "Matematik Öğretmeni",
     category: "Akademik"
@@ -55,8 +55,8 @@ const DEFAULT_ANNOUNCEMENTS: Announcement[] = [
     type: "achievement",
     read: true,
     link: "/ogrenci/profil",
-    created_at: new Date(Date.now() - 1000 * 60 * 600).toISOString(), // 10 hours ago
-    sender_name: "Fetih Sistemi",
+    created_at: "2026-05-27T06:20:00.000Z", // 10 hours ago
+    sender_name: "KapasiteMax Sistemi",
     sender_role: "Sistem",
     category: "Başarım"
   },
@@ -67,7 +67,7 @@ const DEFAULT_ANNOUNCEMENTS: Announcement[] = [
     type: "info",
     read: true,
     link: null,
-    created_at: new Date(Date.now() - 1000 * 60 * 60 * 30).toISOString(), // 30 hours ago
+    created_at: "2026-05-26T10:20:00.000Z", // 30 hours ago
     sender_name: "Destek Ekibi",
     sender_role: "Admin",
     category: "Duyuru"
@@ -79,7 +79,7 @@ const DEFAULT_ANNOUNCEMENTS: Announcement[] = [
     type: "message",
     read: true,
     link: "/ogrenci/rehberlik",
-    created_at: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(), // 2 days ago
+    created_at: "2026-05-25T16:20:00.000Z", // 2 days ago
     sender_name: "Mustafa K.",
     sender_role: "Eğitim Koçu",
     category: "Rehberlik"

@@ -324,7 +324,7 @@ export default function StudentAbonelikPage() {
           </div>
           <div>
             <h1 className="text-3xl font-black text-white uppercase tracking-wider">Abonelik & Premium</h1>
-            <p className="text-slate-400 text-sm">Fetih Premium paketlerini inceleyin, güvenli ödeme simülasyonu ile üyeliğinizi yükseltin.</p>
+            <p className="text-slate-400 text-sm">KapasiteMax Premium paketlerini inceleyin, güvenli ödeme simülasyonu ile üyeliğinizi yükseltin.</p>
           </div>
         </div>
 
@@ -349,7 +349,7 @@ export default function StudentAbonelikPage() {
 
         {/* VIEW 1: Pricing Packages Grid */}
         <div className="flex flex-col gap-6">
-          <h3 className="text-xl font-black uppercase tracking-wider text-white">Fetih Paketleri</h3>
+          <h3 className="text-xl font-black uppercase tracking-wider text-white">KapasiteMax Paketleri</h3>
           
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {PACKAGES.map((pkg) => (
@@ -436,7 +436,7 @@ export default function StudentAbonelikPage() {
                         <div className="flex justify-between items-center">
                           <div className="flex items-center gap-1">
                             <Sparkles className="w-5 h-5 text-amber-300 animate-pulse" />
-                            <span className="text-xs font-black tracking-widest uppercase">FETİH CARD</span>
+                            <span className="text-xs font-black tracking-widest uppercase">KAPASİTEMAX CARD</span>
                           </div>
                           <Landmark className="w-6 h-6 text-white/80" />
                         </div>

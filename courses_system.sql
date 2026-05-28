@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS public.courses (
   subscription_plan_id TEXT REFERENCES public.subscription_plans(id) ON DELETE SET NULL,
   grade TEXT DEFAULT '12. Sınıf',
   sections JSONB DEFAULT '[]'::jsonb,
+  sort_order INTEGER DEFAULT 0,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
@@ -103,59 +104,19 @@ USING (
   )
 );
 
--- Örnek dersleri ekleyelim (seeding)
--- 1. TYT Tarih Kursu (TYT Paketi ve 12. Sınıf için)
-INSERT INTO public.courses (title, description, category, level, duration, price, discount, is_published, subscription_plan_id, grade, sections)
-VALUES (
-  'YKS Tarih - Sıfırdan Zirveye',
-  'Tarih dersini ezberlemekten çıkarıp mantığını kavratan, görsel hafıza teknikleri destekli YKS hazırlık kampı.',
-  'Tarih',
-  'Orta',
-  '18 Saat',
-  499.00,
-  10,
-  true,
-  'plan-tyt',
-  '12. Sınıf',
-  '[
-    {
-      "id": "s1",
-      "title": "Bölüm 1: İslamiyet Öncesi Türk Tarihi",
-      "lessons": [
-        { "id": "l1", "title": "1. İlk Türk Devletleri ve Göçler", "duration": "18:45", "video": "tarih_1_1.mp4", "notes": "Orta Asya göçlerinin nedenleri ve sonuçları." },
-        { "id": "l2", "title": "2. Kavimler Göçü ve Etkileri", "duration": "22:10", "video": "tarih_1_2.mp4", "notes": "Roma İmparatorluğunun ikiye ayrılması." }
-      ]
-    },
-    {
-      "id": "s2",
-      "title": "Bölüm 2: Osmanlı İmparatorluğu Kuruluş Dönemi",
-      "lessons": [
-        { "id": "l3", "title": "3. Söğüt''ten Domaniç''e Beylikten Devlete", "duration": "25:30", "video": "tarih_2_1.mp4", "notes": "Bizans sınırlarındaki gazavat politikası." }
-      ]
-    }
-  ]'::jsonb
-) ON CONFLICT DO NOTHING;
+CREATE TABLE IF NOT EXISTS public.subscription_plans (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  price DECIMAL(10, 2) NOT NULL,
+  period TEXT NOT NULL CHECK (period IN ('Aylık', 'Yıllık', 'Tek Seferlik')),
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+  description TEXT,
+  features TEXT[] NOT NULL DEFAULT '{}',
+  subscribers INTEGER DEFAULT 0,
+  sort_order INTEGER DEFAULT 0,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
 
--- 2. AYT Matematik Problemler (AYT Paketi ve 12. Sınıf için)
-INSERT INTO public.courses (title, description, category, level, duration, price, discount, is_published, subscription_plan_id, grade, sections)
-VALUES (
-  'YKS Matematik - Problemler Şampiyonası',
-  'Sayı, kesir, yaş, işçi ve grafik problemlerini formülsüz, mantıksal modelleme metoduyla çözme rehberi.',
-  'Matematik',
-  'İleri',
-  '15 Saat',
-  599.00,
-  15,
-  true,
-  'plan-ayt',
-  '12. Sınıf',
-  '[
-    {
-      "id": "s3",
-      "title": "Bölüm 1: Sayı ve Kesir Problemleri",
-      "lessons": [
-        { "id": "l6", "title": "1. Denklem Kurma Taktikleri", "duration": "24:15", "video": "mat_1_1.mp4", "notes": "Matematik diline çevirme kuralları." }
-      ]
-    }
-  ]'::jsonb
-) ON CONFLICT DO NOTHING;
+ALTER TABLE public.courses ADD COLUMN IF NOT EXISTS sort_order INTEGER DEFAULT 0;
+ALTER TABLE public.subscription_plans ADD COLUMN IF NOT EXISTS sort_order INTEGER DEFAULT 0;
+ALTER TABLE IF EXISTS public.exams ADD COLUMN IF NOT EXISTS sort_order INTEGER DEFAULT 0;

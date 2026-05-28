@@ -47,7 +47,7 @@ const defaultState: ProgressionState = {
   unlockedRegions: ["r1", "r2"],
   subscriptionPlanId: "plan-1-sinif",
   subscriptionPlanName: "1. Sınıf Paket Aboneliği",
-  grade: "1. Sınıf",
+  grade: "İlkokul 1. Sınıf",
   subscriptionApprovedAt: null,
   subscriptionExpiresAt: null,
   isLoading: true,

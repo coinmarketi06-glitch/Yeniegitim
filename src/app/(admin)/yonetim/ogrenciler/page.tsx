@@ -14,6 +14,7 @@ export default function StudentsPage() {
   const [students, setStudents] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterMode, setFilterMode] = useState<string>("all");
+  const [selectedGrade, setSelectedGrade] = useState<string | null>(null);
   const [selectedStudent, setSelectedStudent] = useState<any | null>(null);
   const [successMsg, setSuccessMsg] = useState("");
   const [plans, setPlans] = useState<any[]>([]);
@@ -29,8 +30,7 @@ export default function StudentsPage() {
     "9. Sınıf",
     "10. Sınıf",
     "11. Sınıf",
-    "12. Sınıf",
-    "Mezun"
+    "12. Sınıf"
   ]);
 
   const supabase = createClient();
@@ -195,22 +195,37 @@ export default function StudentsPage() {
           .select("id, name, allowed_grades");
 
         const defaultPlans = [
-          { id: "free", name: "Ücretsiz Paket", allowed_grades: ["1. Sınıf", "2. Sınıf", "3. Sınıf", "4. Sınıf"] },
-          { id: "plan-1-sinif", name: "1. Sınıf Paket Aboneliği", allowed_grades: ["1. Sınıf", "İlkokul 1. Sınıf"] },
-          { id: "plan-2-sinif", name: "2. Sınıf Paket Aboneliği", allowed_grades: ["2. Sınıf", "İlkokul 2. Sınıf"] },
-          { id: "plan-3-sinif", name: "3. Sınıf Paket Aboneliği", allowed_grades: ["3. Sınıf", "İlkokul 3. Sınıf"] },
-          { id: "plan-8-sinif", name: "8. Sınıf LGS Hazırlık Paketi", allowed_grades: ["8. Sınıf", "Ortaokul 8. Sınıf"] },
-          { id: "plan-12-sinif", name: "12. Sınıf YKS Hazırlık Paketi", allowed_grades: ["12. Sınıf", "Mezun"] }
+          { id: "free", name: "Ücretsiz Paket", allowed_grades: ["İlkokul 1. Sınıf", "İlkokul 2. Sınıf", "İlkokul 3. Sınıf", "İlkokul 4. Sınıf"] },
+          { id: "plan-1-sinif", name: "1. Sınıf Paket Aboneliği", allowed_grades: ["İlkokul 1. Sınıf"] },
+          { id: "plan-2-sinif", name: "2. Sınıf Paket Aboneliği", allowed_grades: ["İlkokul 2. Sınıf"] },
+          { id: "plan-3-sinif", name: "3. Sınıf Paket Aboneliği", allowed_grades: ["İlkokul 3. Sınıf"] },
+          { id: "plan-8-sinif", name: "8. Sınıf LGS Hazırlık Paketi", allowed_grades: ["Ortaokul 8. Sınıf"] },
+          { id: "plan-12-sinif", name: "12. Sınıf YKS Hazırlık Paketi", allowed_grades: ["12. Sınıf"] }
         ];
+
+        // Sınıf isimlerini normalleştirmek için eşleştirici
+        const normalizeGradeName = (g: string) => {
+          const map: Record<string, string> = {
+            "1. Sınıf": "İlkokul 1. Sınıf",
+            "2. Sınıf": "İlkokul 2. Sınıf",
+            "3. Sınıf": "İlkokul 3. Sınıf",
+            "4. Sınıf": "İlkokul 4. Sınıf",
+            "5. Sınıf": "Ortaokul 5. Sınıf",
+            "6. Sınıf": "Ortaokul 6. Sınıf",
+            "7. Sınıf": "Ortaokul 7. Sınıf",
+            "8. Sınıf": "Ortaokul 8. Sınıf"
+          };
+          return map[g] || g;
+        };
 
         let finalPlans = defaultPlans;
         if (dbPlans && dbPlans.length > 0) {
           finalPlans = [
-            { id: "free", name: "Ücretsiz Paket", allowed_grades: ["1. Sınıf", "2. Sınıf", "3. Sınıf", "4. Sınıf"] },
+            { id: "free", name: "Ücretsiz Paket", allowed_grades: ["İlkokul 1. Sınıf", "İlkokul 2. Sınıf", "İlkokul 3. Sınıf", "İlkokul 4. Sınıf"] },
             ...dbPlans.map((p: any) => ({
               id: p.id,
               name: p.name,
-              allowed_grades: p.allowed_grades || []
+              allowed_grades: (p.allowed_grades || []).map(normalizeGradeName)
             }))
           ];
         }
@@ -233,9 +248,15 @@ export default function StudentsPage() {
         ]);
         finalPlans.forEach((p: any) => {
           if (p.allowed_grades && Array.isArray(p.allowed_grades)) {
-            p.allowed_grades.forEach((g: string) => unique.add(g));
+            p.allowed_grades.forEach((g: string) => {
+              const normalized = normalizeGradeName(g);
+              unique.add(normalized);
+            });
           }
         });
+        // Kısa isimleri kümeden temizleyelim
+        const shortNames = ["1. Sınıf", "2. Sınıf", "3. Sınıf", "4. Sınıf", "5. Sınıf", "6. Sınıf", "7. Sınıf", "8. Sınıf"];
+        shortNames.forEach(name => unique.delete(name));
         setGradeOptions(Array.from(unique));
 
         // Blend real and mocks
@@ -275,42 +296,24 @@ export default function StudentsPage() {
     }
   };
 
-  const handleUpdateGrade = async (id: string, newGrade: string) => {
-    try {
-      if (!id.startsWith("s-")) {
-        const { error } = await supabase
-          .from('profiles')
-          .update({ grade: newGrade })
-          .eq('id', id);
-        if (error) throw error;
-      }
-      setStudents(prev => prev.map(s => s.id === id ? { ...s, grade: newGrade } : s));
-      if (selectedStudent?.id === id) {
-        setSelectedStudent((prev: any) => ({ ...prev, grade: newGrade }));
-      }
-      setSuccessMsg("Öğrenci sınıf düzeyi başarıyla güncellendi.");
-      setTimeout(() => setSuccessMsg(""), 3000);
-    } catch (err) {
-      console.error(err);
-      alert("Hata oluştu, sınıf güncellenemedi.");
-    }
-  };
-
   const handleUpdatePlanAndGrade = async (studentId: string, planId: string) => {
     try {
       const selectedPlanObj = plans.find(p => p.id === planId);
       if (!selectedPlanObj) return;
 
       const planName = selectedPlanObj.name;
-      const allowedGrades = selectedPlanObj.allowed_grades || [];
+      
+      const planToGradeMap: Record<string, string> = {
+        "free": "Belirtilmedi",
+        "plan-1-sinif": "İlkokul 1. Sınıf",
+        "plan-2-sinif": "İlkokul 2. Sınıf",
+        "plan-3-sinif": "İlkokul 3. Sınıf",
+        "plan-8-sinif": "Ortaokul 8. Sınıf",
+        "plan-12-sinif": "12. Sınıf",
+        "plan-premium": "Sınırsız Premium"
+      };
 
-      // Check if current grade is allowed in the new plan
-      let currentGrade = selectedStudent?.grade || "Belirtilmedi";
-      let newGrade = currentGrade;
-      if (allowedGrades.length > 0 && !allowedGrades.includes(currentGrade)) {
-        newGrade = allowedGrades[0];
-      }
-
+      const newGrade = planToGradeMap[planId] || "Belirtilmedi";
       const isPremium = planId !== "free";
       const activePackages = isPremium ? [planName] : ["Ücretsiz Paket"];
       const approvedAt = new Date().toISOString();
@@ -354,7 +357,7 @@ export default function StudentsPage() {
         }));
       }
 
-      setSuccessMsg("Abonelik paketi (1 Yıllık Süre) ve sınıf düzeyi başarıyla güncellendi.");
+      setSuccessMsg("Sınıf ve Abonelik Paketi başarıyla güncellendi (1 Yıllık Süre).");
       setTimeout(() => setSuccessMsg(""), 3000);
     } catch (err) {
       console.error("Error updating plan and grade:", err);
@@ -368,6 +371,7 @@ export default function StudentsPage() {
     const msg = nextRole === "premium" ? "Öğrenciye sınırsız premium erişim hakkı tanımlandı." : "Premium erişim yetkisi kaldırıldı.";
     const targetPlanId = nextRole === "premium" ? "plan-premium" : "free";
     const targetPlanName = nextRole === "premium" ? "Premium Sınırsız Sistem" : "Ücretsiz Paket";
+    const targetGrade = nextRole === "premium" ? "Sınırsız Premium" : "Belirtilmedi";
     const approvedAt = new Date().toISOString();
     const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
 
@@ -378,6 +382,7 @@ export default function StudentsPage() {
           .update({ 
             subscription_plan_id: targetPlanId,
             subscription_plan_name: targetPlanName,
+            grade: targetGrade,
             subscription_approved_at: approvedAt,
             subscription_expires_at: expiresAt
           })
@@ -390,6 +395,7 @@ export default function StudentsPage() {
         activePackages: nextPackages,
         subscription_plan_id: targetPlanId,
         subscription_plan_name: targetPlanName,
+        grade: targetGrade,
         subscription_approved_at: approvedAt,
         subscription_expires_at: expiresAt
       } : s));
@@ -400,6 +406,7 @@ export default function StudentsPage() {
           activePackages: nextPackages,
           subscription_plan_id: targetPlanId,
           subscription_plan_name: targetPlanName,
+          grade: targetGrade,
           subscription_approved_at: approvedAt,
           subscription_expires_at: expiresAt
         }));
@@ -451,6 +458,38 @@ export default function StudentsPage() {
     alert(`GÜVENLİ TAKLİT BAŞLATILDI: ${studentName} öğrencisinin arayüzüne simüle edilmiş geçici giriş yapılıyor. (İzleme Modu Aktif)`);
   };
 
+  const getStudentCountByPlan = (planId: string) => {
+    if (planId === "all") return students.length;
+    return students.filter(s => s.subscription_plan_id === planId).length;
+  };
+
+  const getDynamicCards = () => {
+    const list: any[] = [
+      { id: "all", name: "Tüm Öğrenciler", desc: "Sistemdeki tüm kayıtlar", icon: <User className="w-5 h-5" /> }
+    ];
+    
+    plans.forEach((p) => {
+      list.push({
+        id: p.id,
+        name: p.name,
+        desc: p.id === "free" ? "Aboneliği bulunmayanlar" : `${p.name} Üyeleri`,
+        icon: p.id === "free" ? <Lock className="w-4 h-4 text-slate-400" /> : <Sparkles className="w-4 h-4 text-cyan-400" />
+      });
+    });
+
+    const hasPremiumStudent = students.some(s => s.subscription_plan_id === "plan-premium");
+    if (hasPremiumStudent && !list.some(item => item.id === "plan-premium")) {
+      list.push({
+        id: "plan-premium",
+        name: "Premium Sınırsız Sistem",
+        desc: "Sınırsız premium erişim",
+        icon: <Sparkles className="w-4 h-4 text-amber-400 fill-amber-400/20" />
+      });
+    }
+
+    return list;
+  };
+
   const filteredStudents = students.filter(s => {
     const matchesSearch = 
       s.full_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -458,12 +497,21 @@ export default function StudentsPage() {
 
     if (!matchesSearch) return false;
 
+    if (selectedGrade && selectedGrade !== "all") {
+      if (s.subscription_plan_id !== selectedGrade) {
+        return false;
+      }
+    }
+
     if (filterMode === "banned") return s.status === "banned";
     if (filterMode === "expired") {
       return s.subscription_expires_at && new Date(s.subscription_expires_at) < new Date();
     }
-    if (filterMode !== "all") {
-      return s.subscription_plan_id === filterMode;
+    if (filterMode === "premium") {
+      return s.role === "premium" && s.status !== "banned";
+    }
+    if (filterMode === "free") {
+      return s.role !== "premium" && s.status !== "banned";
     }
 
     return true;
@@ -494,6 +542,47 @@ export default function StudentsPage() {
           </div>
         )}
 
+        {/* Abonelik Paket Planları Kartları */}
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-black uppercase text-cyan-400 tracking-wider">Abonelik Paket Planları</span>
+            <div className="h-[1px] flex-1 bg-gradient-to-r from-cyan-500/20 to-transparent"></div>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4">
+            
+            {getDynamicCards().map((plan) => {
+              const isSelected = selectedGrade === plan.id || (selectedGrade === null && plan.id === "all");
+              const count = getStudentCountByPlan(plan.id);
+              return (
+                <div 
+                  key={plan.id}
+                  onClick={() => setSelectedGrade(plan.id === "all" ? null : plan.id)}
+                  className={`group p-4 rounded-2xl border transition-all duration-300 flex flex-col justify-between gap-4 cursor-pointer relative overflow-hidden ${
+                    isSelected 
+                      ? "bg-cyan-500/5 border-cyan-500/40 shadow-[0_0_20px_rgba(6,182,212,0.15)] text-white" 
+                      : "bg-slate-900/50 border-white/5 text-slate-400 hover:border-slate-800 hover:bg-slate-900"
+                  }`}
+                >
+                  <div className="flex justify-between items-start">
+                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${isSelected ? "bg-cyan-500/20 text-cyan-400" : "bg-slate-950 text-slate-500 group-hover:text-slate-350"}`}>
+                      {plan.icon}
+                    </div>
+                    {isSelected && (
+                      <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(6,182,212,0.8)]"></span>
+                    )}
+                  </div>
+                  <div>
+                    <span className={`text-xs font-black block truncate transition-colors ${isSelected ? "text-white" : "text-slate-200 group-hover:text-white"}`}>{plan.name}</span>
+                    <span className="text-[10px] text-slate-500 block mt-0.5 truncate">{plan.desc}</span>
+                    <span className={`text-xs font-mono font-bold mt-2.5 block ${isSelected ? "text-cyan-400" : "text-slate-400"}`}>{count} Öğrenci</span>
+                  </div>
+                </div>
+              );
+            })}
+
+          </div>
+        </div>
+
         {/* Filters */}
         <div className="bg-slate-900 border border-white/5 rounded-2xl p-4 flex flex-col md:flex-row gap-4 justify-between items-center">
           <div className="relative w-full md:w-96">
@@ -514,15 +603,18 @@ export default function StudentsPage() {
             >
               Tüm Öğrenciler
             </button>
-            {plans.map((p) => (
-              <button 
-                key={p.id}
-                onClick={() => setFilterMode(p.id)}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap ${filterMode === p.id ? "bg-cyan-600 text-white shadow-lg shadow-cyan-600/20" : "text-slate-400 hover:text-slate-200"}`}
-              >
-                {p.name}
-              </button>
-            ))}
+            <button 
+              onClick={() => setFilterMode("premium")}
+              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap ${filterMode === "premium" ? "bg-cyan-600 text-white shadow-lg shadow-cyan-600/20" : "text-slate-400 hover:text-slate-200"}`}
+            >
+              🚀 Aktif Premium
+            </button>
+            <button 
+              onClick={() => setFilterMode("free")}
+              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap ${filterMode === "free" ? "bg-cyan-600 text-white shadow-lg shadow-cyan-600/20" : "text-slate-400 hover:text-slate-200"}`}
+            >
+              Standart Üye
+            </button>
             <button 
               onClick={() => setFilterMode("expired")}
               className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap border ${filterMode === "expired" ? "bg-red-950/20 border-red-500/35 text-red-400 shadow-lg shadow-red-655/20 animate-pulse" : "border-transparent text-red-400 hover:text-red-300"}`}
@@ -588,10 +680,7 @@ export default function StudentsPage() {
                                   ? 'text-slate-400 bg-slate-800 border-white/5'
                                   : 'text-cyan-400 bg-cyan-500/10 border-cyan-500/20 shadow-[0_0_15px_rgba(6,182,212,0.1)]'
                               }`}>
-                                {student.subscription_plan_name}
-                              </span>
-                              <span className="text-[10px] text-slate-400 font-bold ml-1">
-                                {student.grade || "Sınıf Yok"}
+                                {student.subscription_plan_id === 'free' ? "Ücretsiz Üyelik" : `${student.grade} Premium`}
                               </span>
                             </div>
                           </td>
@@ -670,47 +759,35 @@ export default function StudentsPage() {
                 )}
               </div>
 
-              {/* Abonelik Paketi Düzenleme */}
+              {/* Sınıf / Abonelik Paketi Tanımlama */}
               <div className="bg-slate-950/40 p-4 rounded-2xl border border-white/5 flex flex-col gap-2">
-                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block">Abonelik Paketi Atama</span>
+                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block">Sınıf ve Abonelik Paketi Atama</span>
                 {selectedStudent.status === "active" ? (
                   <select
                     value={selectedStudent.subscription_plan_id || "free"}
                     onChange={(e) => handleUpdatePlanAndGrade(selectedStudent.id, e.target.value)}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-cyan-500 cursor-pointer"
                   >
-                    {plans.map((p) => (
-                      <option key={p.id} value={p.id} className="bg-slate-950 text-slate-200">
-                        {p.name}
-                      </option>
-                    ))}
+                    {plans.map((p) => {
+                      const labelMap: Record<string, string> = {
+                        "free": "Ücretsiz Üyelik (Sınıfsız)",
+                        "plan-1-sinif": "İlkokul 1. Sınıf (1. Sınıf Paketi)",
+                        "plan-2-sinif": "İlkokul 2. Sınıf (2. Sınıf Paketi)",
+                        "plan-3-sinif": "İlkokul 3. Sınıf (3. Sınıf Paketi)",
+                        "plan-8-sinif": "Ortaokul 8. Sınıf (8. Sınıf LGS)",
+                        "plan-12-sinif": "12. Sınıf (12. Sınıf YKS)",
+                        "plan-premium": "Sınırsız Premium (Tüm Kademeler)"
+                      };
+                      return (
+                        <option key={p.id} value={p.id} className="bg-slate-950 text-slate-200">
+                          {labelMap[p.id] || p.name}
+                        </option>
+                      );
+                    })}
                   </select>
                 ) : (
                   <div className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
-                    <Ban className="w-3.5 h-3.5" /> Yalnızca onaylı/aktif öğrencilerin aboneliği düzenlenebilir.
-                  </div>
-                )}
-              </div>
-
-              {/* Sınıf Düzeyi Düzenleme */}
-              <div className="bg-slate-950/40 p-4 rounded-2xl border border-white/5 flex flex-col gap-2">
-                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block">Öğrenci Sınıfı</span>
-                {selectedStudent.status === "active" ? (
-                  <select
-                    value={selectedStudent.grade || "Belirtilmedi"}
-                    onChange={(e) => handleUpdateGrade(selectedStudent.id, e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-cyan-500 cursor-pointer"
-                  >
-                    <option value="Belirtilmedi">Belirtilmedi</option>
-                    {gradeOptions.map((g: string) => (
-                      <option key={g} value={g} className="bg-slate-950 text-slate-200">
-                        {g}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <div className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
-                    <Ban className="w-3.5 h-3.5" /> Yalnızca onaylı/aktif öğrencilerin sınıfı düzenlenebilir.
+                    <Ban className="w-3.5 h-3.5" /> Yalnızca onaylı/aktif öğrencilerin sınıf ve paketi düzenlenebilir.
                   </div>
                 )}
               </div>

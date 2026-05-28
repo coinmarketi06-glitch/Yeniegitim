@@ -117,7 +117,7 @@ export default function LeaguesPage() {
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className="font-black text-lg md:text-xl text-white">{user.xp.toLocaleString()}</span>
+                    <span className="font-black text-lg md:text-xl text-white">{user.xp.toLocaleString('tr-TR')}</span>
                     <span className="text-xs font-bold text-slate-500 ml-1">XP</span>
                   </div>
 

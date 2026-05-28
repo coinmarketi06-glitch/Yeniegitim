@@ -8,12 +8,12 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "Fetih - Öğren ve Fethet",
-  description: "Oyunlaştırılmış eğitim platformu: Fethet, öğren, geliş!",
+  title: "KapasiteMax - Öğren ve Geliş",
+  description: "Oyunlaştırılmış eğitim platformu: Öğren, geliş!",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    title: "Fetih",
+    title: "KapasiteMax",
     statusBarStyle: "black-translucent",
   },
 };

@@ -15,7 +15,7 @@ export default function Hakkimizda() {
           </div>
           <div>
             <h1 className="text-4xl font-black text-slate-900">Hakkımızda</h1>
-            <p className="text-slate-500 mt-1">Bilinir Eğitim Teknolojileri</p>
+            <p className="text-slate-500 mt-1">KapasiteMax Eğitim Teknolojileri</p>
           </div>
         </div>
 

@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS public.subscription_plans (
   description TEXT,
   features TEXT[] NOT NULL DEFAULT '{}',
   subscribers INTEGER DEFAULT 0,
+  sort_order INTEGER DEFAULT 0,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
@@ -85,3 +86,6 @@ VALUES
     630
   )
 ON CONFLICT (id) DO NOTHING;
+
+-- sort_order kolonunu güvenle ekle
+ALTER TABLE public.subscription_plans ADD COLUMN IF NOT EXISTS sort_order INTEGER DEFAULT 0;

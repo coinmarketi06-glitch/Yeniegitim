@@ -30,7 +30,7 @@ export function Leaderboard({ leaderboard }: LeaderboardProps) {
                 </div>
                 <span className={`font-bold ${user.isMe ? 'text-cyan-400' : 'text-slate-200'}`}>{user.name}</span>
               </div>
-              <span className="font-black text-sm text-slate-300">{user.xp.toLocaleString()} XP</span>
+              <span className="font-black text-sm text-slate-300">{user.xp.toLocaleString('tr-TR')} XP</span>
             </div>
           ))}
         </div>

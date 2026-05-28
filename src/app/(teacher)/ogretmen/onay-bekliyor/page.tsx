@@ -56,7 +56,7 @@ export default function TeacherPendingApprovalPage() {
 
         {/* Description */}
         <p className="text-slate-400 text-sm leading-relaxed mb-8 max-w-sm">
-          Bilinir Eğitim Platformu'na öğretmen kaydınız başarıyla alındı. Platform kalitesini korumak amacıyla hesabınız yönetici (admin) onayından sonra aktif olacaktır.
+          KapasiteMax Eğitim Platformu'na öğretmen kaydınız başarıyla alındı. Platform kalitesini korumak amacıyla hesabınız yönetici (admin) onayından sonra aktif olacaktır.
         </p>
 
         {/* Informative Step Box */}

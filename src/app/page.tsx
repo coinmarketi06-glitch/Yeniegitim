@@ -23,7 +23,10 @@ import {
   Crown,
   Shield,
   Zap,
-  CreditCard
+  Star,
+  Download,
+  Heart,
+  Smile
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
@@ -122,323 +125,454 @@ export default function LandingPage() {
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % 3);
-    }, 6000);
+    }, 8000);
     return () => clearInterval(timer);
   }, []);
 
   const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % 3);
   const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + 3) % 3);
 
+  // High fidelity slides data: Corporate UEP-inspired platform features with study showcases
+  const slides = [
+    {
+      id: 0,
+      title: "Türkiye'nin En Gelişmiş Oyunlaştırılmış Eğitim Altyapısı",
+      subtitle: "Ders çalışmayı bilgisayar oyunu heyecanına dönüştüren KapasiteMax UEP ile tanışın. Öğrenciler tarihi kahraman avatarlarıyla öğrenirken eğleniyor, veliler gelişim raporlarını anlık takip ediyor.",
+      badgeText: "🎒 AKILLI OYUNLAŞTIRILMIŞ EĞİTİM",
+      actionText: "Ücretsiz Demo Talebi",
+      themeColor: "amber",
+      avatarBg: "from-amber-400 to-orange-500",
+      avatarEmoji: "🎒",
+      avatarImg: "/student_ece.png",
+      studyImg: "/study_ece.png",
+      badgeLabel: "🚀 Oyunlaştırılmış Matematik",
+      stats: [
+        { label: "Günlük Görev", value: "3 Adet" },
+        { label: "Kazanılan Yıldız", value: "1,250 ⭐" },
+        { label: "Öğrenme Hızı", value: "%95 🚀" }
+      ],
+      studentName: "Mini Ece",
+      ageGrade: "9 Yaşında, İlkokul 3. Sınıf"
+    },
+    {
+      id: 1,
+      title: "Türkiye Geneli Anlık Canlı Soru Düello Arenası",
+      subtitle: "Arkadaşlarınızla ve akranlarınızla eş zamanlı ders karşılaşmalarına çıkın. Yeni nesil soru arenalarında yarışırken hız kazanın, haftalık liglerde altın basamağa tırmanın.",
+      badgeText: "⚔️ CANLI SORU ARENALARI",
+      actionText: "Sistemi Hemen İncele",
+      themeColor: "purple",
+      avatarBg: "from-purple-50 to-purple-100",
+      avatarEmoji: "⚡",
+      avatarImg: "/student_arda.png",
+      studyImg: "/study_arda.png",
+      badgeLabel: "🧠 Spaced Repetition Düellosu",
+      stats: [
+        { label: "Soru Düellosu", value: "+320 Karşılaşma" },
+        { label: "Deneme Lig Sıralaması", value: "Altın Lig #4" },
+        { label: "AI Doğruluk Oranı", value: "%89 🧠" }
+      ],
+      studentName: "Genç Arda",
+      ageGrade: "14 Yaşında, Ortaokul 8. Sınıf (LGS)"
+    },
+    {
+      id: 2,
+      title: "Yapay Zeka Destekli Birebir Akıllı Öğrenme & Canlı Etüt",
+      subtitle: "Zayıf kaldığınız dersleri anlık tespit eden yapay zeka antrenörü. Yanlış çözülen soruları 1, 3, 7, 21. günlerde tekrar ettiren Spaced Repetition telafi sistemi ve uzman canlı soru odaları.",
+      badgeText: "🧠 YAPAY ZEKA DESTEKLİ BİREBİR REHBERLİK",
+      actionText: "Şimdi Aramıza Katıl",
+      themeColor: "rose",
+      avatarBg: "from-rose-50 to-rose-100",
+      avatarEmoji: "🎓",
+      avatarImg: "/student_melis.png",
+      studyImg: "/study_melis.png",
+      badgeLabel: "🎓 Birebir Canlı Etüt",
+      stats: [
+        { label: "Çözülen Yeni Nesil Soru", value: "14,500+ Adet" },
+        { label: "Canlı Ders Katılımı", value: "84 Saat" },
+        { label: "Net Artış Trendi", value: "+28 Net 📈" }
+      ],
+      studentName: "Melis",
+      ageGrade: "17 Yaşında, Lise 12. Sınıf (YKS)"
+    }
+  ];
+
   return (
     <main className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-indigo-500/30 overflow-x-hidden">
       
-      {/* Navbar */}
-      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'bg-white/80 backdrop-blur-xl border-b border-slate-200 py-4 shadow-sm' : 'bg-transparent py-6'}`}>
+      {/* Navbar with colorful glowing brand */}
+      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? 'bg-white/80 backdrop-blur-xl border-b border-slate-200 py-3 shadow-md' : 'bg-transparent py-5'}`}>
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center shadow-md">
+          <div className="flex items-center gap-3 cursor-pointer group">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-400 via-rose-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-rose-500/10 group-hover:scale-105 transition-transform duration-300">
               <BookOpen className="w-5 h-5 text-white" />
             </div>
-            <span className="text-xl font-black uppercase tracking-widest text-slate-900">Bilinir</span>
+            <div className="flex flex-col">
+              <span className="text-xl font-black uppercase tracking-widest text-slate-900 leading-none">KapasiteMax</span>
+              <span className="text-[9px] font-black text-rose-500 tracking-wider uppercase mt-1">Eğitim ve Oyun Dünyası</span>
+            </div>
           </div>
 
-          <div className="hidden md:flex items-center gap-8 font-semibold text-sm text-slate-600">
-            <a href="#ozellikler" className="hover:text-indigo-600 transition-colors">Özellikler</a>
-            <a href="#sinavlar" className="hover:text-indigo-600 transition-colors">Sınav Grupları</a>
-            <a href="#fiyatlandirma" className="hover:text-indigo-600 transition-colors">Fiyatlandırma</a>
-            <a href="#paneller" className="hover:text-indigo-600 transition-colors">Platformlar</a>
+          <div className="hidden md:flex items-center gap-8 font-extrabold text-xs uppercase tracking-wider text-slate-600">
+            <a href="#tanitim" className="hover:text-indigo-600 transition-colors">Bizi Tanıyın</a>
+            <a href="#ozellikler" className="hover:text-rose-500 transition-colors">Eğlenceli Öğrenme</a>
+            <a href="#siniflar" className="hover:text-amber-500 transition-colors">Sınıflar & Dersler</a>
+            <a href="#fiyatlandirma" className="hover:text-purple-600 transition-colors">Paket Fiyatları</a>
+            <a href="#paneller" className="hover:text-indigo-600 transition-colors">Giriş Kapısı</a>
           </div>
 
           <div className="flex items-center gap-4">
-            <Link href="/login" className="hidden md:block text-sm font-bold text-slate-700 hover:text-indigo-600 transition-colors">
+            <Link href="/login" className="hidden md:block text-xs font-black uppercase tracking-wider text-slate-700 hover:text-indigo-600 transition-colors">
               Giriş Yap
             </Link>
-            <Link href="/signup" className="px-5 py-2.5 bg-slate-900 text-white font-bold text-sm rounded-xl hover:bg-slate-800 transition-colors shadow-lg">
-              Ücretsiz Başla
+            <Link href="/signup" className="px-5 py-3 bg-gradient-to-r from-indigo-600 via-rose-500 to-amber-500 text-white font-black text-xs uppercase tracking-widest rounded-2xl hover:brightness-110 transition-all shadow-lg shadow-rose-500/10 hover:scale-[1.02]">
+              Kayıt Ol & Keşfet
             </Link>
           </div>
         </div>
       </nav>
 
-      {/* Hero Section with Slider */}
-      <section className="relative pt-32 pb-20 md:pt-40 md:pb-24 overflow-hidden bg-gradient-to-b from-indigo-50 via-white to-slate-50 min-h-[900px] flex flex-col justify-center">
-        {/* Background Effects */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-[800px] pointer-events-none opacity-40">
-          <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-indigo-300 blur-[120px] rounded-full animate-pulse-slow" />
-          <div className="absolute top-[20%] right-[-10%] w-[40%] h-[60%] bg-cyan-200 blur-[100px] rounded-full animate-pulse-slow" style={{ animationDelay: '2s' }} />
+      {/* Hero Section featuring Student Introductions Slideshow - Styled exactly like uzaktanegitimportali.com slider */}
+      <section id="tanitim" className="relative pt-24 pb-16 md:pt-36 md:pb-24 overflow-hidden bg-gradient-to-b from-indigo-50 via-white to-slate-50 min-h-[850px] flex flex-col justify-center border-b border-slate-200">
+        {/* Playful Floating Circles and Glows */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full pointer-events-none opacity-50">
+          <div className="absolute top-[10%] left-[5%] w-[350px] h-[350px] bg-amber-200 blur-[130px] rounded-full animate-pulse-slow" />
+          <div className="absolute bottom-[10%] right-[5%] w-[400px] h-[400px] bg-rose-200 blur-[140px] rounded-full animate-pulse-slow" style={{ animationDelay: '2s' }} />
+          <div className="absolute top-[30%] right-[15%] w-[300px] h-[300px] bg-purple-200 blur-[120px] rounded-full animate-pulse-slow" style={{ animationDelay: '4s' }} />
         </div>
 
         <div className="relative z-10 w-full overflow-hidden">
-          {/* Slider Container */}
-          <div className="flex transition-transform duration-700 ease-in-out" style={{ transform: `translateX(-${currentSlide * 100}%)` }}>
-            
-            {/* Slide 1: Eğitimi Keşfet (Genel) */}
-            <div className="w-full flex-shrink-0 flex flex-col items-center text-center px-6">
-              <div className="max-w-7xl mx-auto flex flex-col items-center">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 text-indigo-600 text-xs font-bold uppercase tracking-widest mb-8 shadow-sm">
-                  <Sparkles className="w-4 h-4" /> MEB Müfredatına Uygun
-                </div>
-                <h1 className="text-5xl md:text-7xl lg:text-8xl font-black text-slate-900 mb-6 max-w-5xl tracking-tight leading-[1.1]">
-                  YKS ve LGS İçin <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-cyan-500">Akıllı Rehberiniz.</span>
-                </h1>
-                <p className="text-lg md:text-xl text-slate-600 max-w-2xl mb-10 leading-relaxed font-medium">
-                  Yapay zeka tabanlı eksik analizi, on binlerce yeni nesil soru ve Türkiye geneli sıralamanızı anlık takip edebileceğiniz yeni nesil eğitim platformu.
-                </p>
-                <div className="flex flex-col sm:flex-row items-center gap-4">
-                  <Link href="/signup" className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-indigo-600 to-cyan-600 text-white font-bold rounded-2xl hover:brightness-110 transition-all shadow-xl shadow-indigo-500/20 flex items-center justify-center gap-2 text-lg">
-                    Ücretsiz Başla <ArrowRight className="w-5 h-5" />
-                  </Link>
-                  <a href="#ozellikler" className="w-full sm:w-auto px-8 py-4 bg-white border border-slate-200 text-slate-800 font-bold rounded-2xl hover:bg-slate-50 transition-all shadow-sm flex items-center justify-center">
-                    Özellikleri Keşfet
-                  </a>
-                </div>
-                {/* Mini Stats under Hero */}
-                <div className="mt-16 pt-8 border-t border-slate-200 w-full max-w-4xl flex flex-wrap justify-center gap-8 md:gap-16">
-                  <div className="flex flex-col items-center">
-                    <span className="text-3xl font-black text-slate-900">120K+</span>
-                    <span className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-1">Soru Havuzu</span>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <span className="text-3xl font-black text-orange-600 flex items-center"><Flame className="w-6 h-6 mr-1"/> 12</span>
-                    <span className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-1">Farklı Lig</span>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <span className="text-3xl font-black text-indigo-600 flex items-center"><BrainCircuit className="w-6 h-6 mr-1"/> AI</span>
-                    <span className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-1">Kişisel Analiz</span>
-                  </div>
-                </div>
-              </div>
+          <div className="max-w-7xl mx-auto px-6 mb-8 text-center flex flex-col items-center">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200 text-indigo-600 text-xs font-black uppercase tracking-widest mb-4 shadow-sm">
+              <Smile className="w-4 h-4 text-amber-500" /> Kurumsal Eğitim Platformu
             </div>
-
-            {/* Slide 2: Karakterini Seç (Oyunlaştırma Vurgusu) */}
-            <div className="w-full flex-shrink-0 flex flex-col items-center text-center px-6">
-              <div className="max-w-7xl mx-auto flex flex-col items-center">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-orange-50 border border-orange-200 text-orange-600 text-xs font-bold uppercase tracking-widest mb-8 shadow-sm">
-                  <Gamepad2 className="w-4 h-4" /> Tarihi Şahsiyetlerle Öğren
-                </div>
-                <h1 className="text-5xl md:text-7xl lg:text-8xl font-black text-slate-900 mb-6 max-w-5xl tracking-tight leading-[1.1]">
-                  Kendi <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-rose-500">Tarihi Kahramanını</span> Seç.
-                </h1>
-                <p className="text-lg md:text-xl text-slate-600 max-w-2xl mb-8 leading-relaxed font-medium">
-                  Sıradan profilleri unutun. Bilginizi Mete Han'ın cesaretiyle, stratejinizi Fatih'in vizyonuyla, liderliğinizi Kanuni'nin adaletiyle geliştirin!
-                </p>
-                
-                <div className="flex flex-wrap justify-center gap-3 md:gap-6 mb-12">
-                  {/* Mete Han */}
-                  <div className="relative group cursor-pointer">
-                    <div className="absolute inset-0 bg-orange-400 rounded-full blur opacity-40 group-hover:opacity-70 transition-opacity"></div>
-                    <div className="w-20 h-20 md:w-28 md:h-28 rounded-full bg-gradient-to-tr from-orange-500 to-amber-600 flex flex-col items-center justify-center border-4 border-white shadow-xl transform group-hover:-translate-y-2 transition-all relative z-10 p-2">
-                      <Swords className="w-6 h-6 md:w-8 md:h-8 text-white mb-1"/>
-                      <span className="text-white text-[9px] font-black uppercase text-center leading-tight">Mete Han</span>
-                    </div>
-                  </div>
-                  {/* Sultan Alparslan */}
-                  <div className="relative group cursor-pointer transform md:translate-y-4">
-                    <div className="absolute inset-0 bg-blue-400 rounded-full blur opacity-40 group-hover:opacity-70 transition-opacity"></div>
-                    <div className="w-20 h-20 md:w-28 md:h-28 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 flex flex-col items-center justify-center border-4 border-white shadow-xl transform group-hover:-translate-y-2 transition-all relative z-10 p-2">
-                      <Shield className="w-6 h-6 md:w-8 md:h-8 text-white mb-1"/>
-                      <span className="text-white text-[9px] font-black uppercase text-center leading-tight">Sultan<br/>Alparslan</span>
-                    </div>
-                  </div>
-                  {/* Fatih Sultan Mehmet */}
-                  <div className="relative group cursor-pointer">
-                    <div className="absolute inset-0 bg-emerald-400 rounded-full blur opacity-40 group-hover:opacity-70 transition-opacity"></div>
-                    <div className="w-20 h-20 md:w-28 md:h-28 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-600 flex flex-col items-center justify-center border-4 border-white shadow-xl transform group-hover:-translate-y-2 transition-all relative z-10 p-2">
-                      <Globe className="w-6 h-6 md:w-8 md:h-8 text-white mb-1"/>
-                      <span className="text-white text-[9px] font-black uppercase text-center leading-tight">Fatih Sultan<br/>Mehmet</span>
-                    </div>
-                  </div>
-                  {/* Yavuz Sultan Selim */}
-                  <div className="relative group cursor-pointer transform md:translate-y-4">
-                    <div className="absolute inset-0 bg-rose-400 rounded-full blur opacity-40 group-hover:opacity-70 transition-opacity"></div>
-                    <div className="w-20 h-20 md:w-28 md:h-28 rounded-full bg-gradient-to-tr from-rose-500 to-red-600 flex flex-col items-center justify-center border-4 border-white shadow-xl transform group-hover:-translate-y-2 transition-all relative z-10 p-2">
-                      <Flame className="w-6 h-6 md:w-8 md:h-8 text-white mb-1"/>
-                      <span className="text-white text-[9px] font-black uppercase text-center leading-tight">Yavuz Sultan<br/>Selim</span>
-                    </div>
-                  </div>
-                  {/* Kanuni Sultan Süleyman */}
-                  <div className="relative group cursor-pointer">
-                    <div className="absolute inset-0 bg-amber-400 rounded-full blur opacity-40 group-hover:opacity-70 transition-opacity"></div>
-                    <div className="w-20 h-20 md:w-28 md:h-28 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-600 flex flex-col items-center justify-center border-4 border-white shadow-xl transform group-hover:-translate-y-2 transition-all relative z-10 p-2">
-                      <Crown className="w-6 h-6 md:w-8 md:h-8 text-white mb-1"/>
-                      <span className="text-white text-[9px] font-black uppercase text-center leading-tight">Kanuni<br/>Süleyman</span>
-                    </div>
-                  </div>
-                </div>
-                
-                <Link href="/signup" className="px-8 py-4 bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold rounded-2xl hover:brightness-110 transition-all shadow-xl shadow-orange-500/20 flex items-center justify-center gap-2 text-lg">
-                  Kahramanını Seç <ChevronRight className="w-5 h-5" />
-                </Link>
-              </div>
-            </div>
-
-            {/* Slide 3: Soru Savaşları */}
-            <div className="w-full flex-shrink-0 flex flex-col items-center text-center px-6">
-              <div className="max-w-7xl mx-auto flex flex-col items-center">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-xs font-bold uppercase tracking-widest mb-8 shadow-sm">
-                  <Swords className="w-4 h-4" /> Türkiye Geneli Ligler
-                </div>
-                <h1 className="text-5xl md:text-7xl lg:text-8xl font-black text-slate-900 mb-6 max-w-5xl tracking-tight leading-[1.1]">
-                  YKS ve LGS'de <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-purple-600">Rakiplerini Geç.</span>
-                </h1>
-                <p className="text-lg md:text-xl text-slate-600 max-w-2xl mb-8 leading-relaxed font-medium">
-                  Gerçek rakiplerle birebir soru düellolarına katılın. Türkiye geneli deneme liglerinde yükselerek sınavdan önce gerçek sıralamanızı görün.
-                </p>
-                
-                <div className="flex items-center justify-center gap-4 md:gap-8 mb-12">
-                  <div className="bg-white p-4 md:p-6 rounded-2xl md:rounded-3xl shadow-xl flex flex-col items-center gap-2 border-2 border-indigo-100 transform -rotate-3 hover:rotate-0 transition-transform">
-                    <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-indigo-100 flex items-center justify-center shadow-inner relative overflow-hidden">
-                      <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500 to-purple-500 opacity-20"></div>
-                      <span className="font-black text-indigo-700 text-xl md:text-2xl">470</span>
-                    </div>
-                    <span className="font-bold text-slate-800 text-base md:text-lg">Senin Puanın</span>
-                    <span className="text-xs md:text-sm font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-lg">Altın Lig</span>
-                  </div>
-                  <div className="relative">
-                    <div className="absolute inset-0 bg-rose-500 rounded-full blur animate-pulse opacity-50"></div>
-                    <div className="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-rose-500 to-red-600 rounded-full flex items-center justify-center shadow-2xl relative z-10 animate-bounce">
-                      <span className="text-white font-black italic text-xl md:text-2xl">VS</span>
-                    </div>
-                  </div>
-                  <div className="bg-white p-4 md:p-6 rounded-2xl md:rounded-3xl shadow-xl flex flex-col items-center gap-2 border-2 border-slate-100 transform rotate-3 hover:rotate-0 transition-transform">
-                    <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-slate-100 flex items-center justify-center shadow-inner relative overflow-hidden">
-                      <div className="absolute inset-0 bg-gradient-to-tr from-slate-400 to-slate-300 opacity-20"></div>
-                      <span className="font-black text-slate-600 text-xl md:text-2xl">455</span>
-                    </div>
-                    <span className="font-bold text-slate-800 text-base md:text-lg">Rakip Puanı</span>
-                    <span className="text-xs md:text-sm font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded-lg">Gümüş Lig</span>
-                  </div>
-                </div>
-
-                <Link href="/signup" className="px-8 py-4 bg-gradient-to-r from-rose-500 to-purple-600 text-white font-bold rounded-2xl hover:brightness-110 transition-all shadow-xl shadow-rose-500/20 flex items-center justify-center gap-2 text-lg">
-                  Arenaya Çık <Swords className="w-5 h-5 ml-2" />
-                </Link>
-              </div>
-            </div>
-
+            <h2 className="text-3xl md:text-5xl font-black tracking-tight text-slate-900 mb-2 uppercase">
+              KapasiteMax'te Bir Gün Nasıl Geçiyor?
+            </h2>
+            <p className="text-sm text-slate-500 max-w-xl font-bold uppercase tracking-wider">
+              İlkokul, ortaokul ve lise öğrencilerimizin kendi ağzından eşsiz bir öğrenme deneyimi.
+            </p>
           </div>
 
-          {/* Slider Controls */}
-          <button onClick={prevSlide} className="absolute left-4 md:left-10 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white/80 backdrop-blur border border-slate-200 flex items-center justify-center text-slate-600 hover:text-indigo-600 hover:bg-white shadow-lg transition-all hover:scale-110 hidden md:flex">
+          {/* Slider Container */}
+          <div className="flex transition-transform duration-700 ease-in-out" style={{ transform: `translateX(-${currentSlide * 100}%)` }}>
+            {slides.map((slide) => {
+              // Soft premium light themes tailored to the student age/gender
+              const cardThemes: Record<string, {
+                cardBg: string;
+                nameColor: string;
+                gradeColor: string;
+                borderColor: string;
+                labelColor: string;
+                valueColor: string;
+                avatarBorder: string;
+              }> = {
+                amber: {
+                  cardBg: "bg-gradient-to-b from-amber-50/95 to-amber-100/40 border-amber-200/80 shadow-[0_8px_30px_rgba(245,158,11,0.06)]",
+                  nameColor: "text-amber-950",
+                  gradeColor: "text-amber-800",
+                  borderColor: "border-amber-200/60",
+                  labelColor: "text-amber-900/60",
+                  valueColor: "text-amber-600 font-black",
+                  avatarBorder: "border-amber-200"
+                },
+                purple: {
+                  cardBg: "bg-gradient-to-b from-purple-50/95 to-purple-100/40 border-purple-200/80 shadow-[0_8px_30px_rgba(147,51,234,0.06)]",
+                  nameColor: "text-purple-950",
+                  gradeColor: "text-purple-800",
+                  borderColor: "border-purple-200/60",
+                  labelColor: "text-purple-900/60",
+                  valueColor: "text-purple-600 font-black",
+                  avatarBorder: "border-purple-200"
+                },
+                rose: {
+                  cardBg: "bg-gradient-to-b from-rose-50/95 to-rose-100/40 border-rose-200/80 shadow-[0_8px_30px_rgba(244,63,94,0.06)]",
+                  nameColor: "text-rose-950",
+                  gradeColor: "text-rose-800",
+                  borderColor: "border-rose-200/60",
+                  labelColor: "text-rose-900/60",
+                  valueColor: "text-rose-600 font-black",
+                  avatarBorder: "border-rose-200"
+                }
+              };
+              const theme = cardThemes[slide.themeColor] || cardThemes.amber;
+
+              return (
+                <div key={slide.id} className="w-full flex-shrink-0 px-6">
+                  <div className="max-w-6xl mx-auto bg-white/70 backdrop-blur-xl border border-white/60 p-6 md:p-10 rounded-[36px] shadow-2xl flex flex-col lg:flex-row gap-10 items-stretch justify-between relative overflow-hidden group">
+                    
+                    {/* Decorative glowing backdrops inside cards */}
+                    <div className={`absolute -right-20 -bottom-20 w-80 h-80 rounded-full blur-[100px] opacity-10 pointer-events-none bg-${slide.themeColor}-500`} />
+                    <div className="absolute -left-20 -top-20 w-80 h-80 rounded-full blur-[100px] opacity-10 pointer-events-none bg-indigo-500" />
+
+                    {/* Left Column: Quotes, Header Student Card, and Action Buttons */}
+                    <div className="flex-[1.2] flex flex-col justify-between items-start text-left relative z-10">
+                      
+                      {/* Horizontal Student ID Card Header */}
+                      <div className={`flex items-center gap-4 p-3.5 rounded-2xl ${theme.cardBg} border shadow-md mb-6 w-full max-w-md group-hover:scale-[1.01] transition-transform duration-300 relative overflow-hidden`}>
+                        <div className="absolute top-0 right-0 w-10 h-10 bg-white/30 rounded-bl-full pointer-events-none" />
+                        
+                        <div className={`w-12 h-12 rounded-full overflow-hidden border-2 ${theme.avatarBorder} shadow-md relative bg-slate-100 flex-shrink-0 flex items-center justify-center`}>
+                          <img 
+                            src={slide.avatarImg} 
+                            alt={slide.studentName} 
+                            className="w-full h-full object-cover"
+                          />
+                          <span className="absolute bottom-0 right-0 bg-white w-4.5 h-4.5 rounded-full flex items-center justify-center text-[10px] shadow-sm border border-slate-100">
+                            {slide.avatarEmoji}
+                          </span>
+                        </div>
+
+                        <div className="flex flex-col">
+                          <h4 className={`text-sm font-black tracking-tight ${theme.nameColor} uppercase leading-none`}>{slide.studentName}</h4>
+                          <span className={`text-[9px] font-bold ${theme.gradeColor} uppercase tracking-wider block mt-0.5`}>{slide.ageGrade}</span>
+                          
+                          {/* Mini Stats list horizontally aligned */}
+                          <div className="flex gap-3.5 mt-1.5 border-t border-slate-200/50 pt-1 text-[9px] font-semibold text-slate-500 font-mono">
+                            {slide.stats.slice(0, 2).map((st, sIdx) => (
+                              <span key={sIdx}>
+                                <strong className={`${theme.nameColor}`}>{st.value}</strong> {st.label}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      <span className="text-[10px] font-black uppercase tracking-widest bg-slate-900 text-white border border-slate-800 px-3 py-1 rounded-lg mb-4 shadow-md shadow-slate-950/10">
+                        {slide.badgeText}
+                      </span>
+
+                      <h1 className="text-2xl md:text-3xl font-black text-slate-900 mb-4 leading-tight tracking-tight uppercase">
+                        {slide.title}
+                      </h1>
+
+                      <p className="text-xs md:text-sm font-semibold leading-relaxed text-slate-605 mb-6 max-w-xl">
+                        {slide.subtitle}
+                      </p>
+
+                      <div className="flex flex-col sm:flex-row items-center gap-3 w-full">
+                        <Link href="/signup" className="w-full sm:w-auto px-6 py-3.5 bg-gradient-to-r from-indigo-600 via-rose-500 to-amber-500 text-white font-black rounded-2xl hover:brightness-110 transition-all shadow-xl shadow-rose-500/20 flex items-center justify-center gap-2 text-xs uppercase tracking-widest">
+                          {slide.actionText} <ArrowRight className="w-4 h-4" />
+                        </Link>
+                        <a href="#ozellikler" className="w-full sm:w-auto px-6 py-3.5 bg-white border border-slate-200 text-slate-700 font-bold rounded-2xl hover:bg-slate-50 transition-all shadow-sm flex items-center justify-center text-xs uppercase tracking-wider">
+                          Sistemi İncele
+                        </a>
+                      </div>
+                    </div>
+
+                    {/* Right Column: Premium Device Mockup displaying Online Platform study showcase */}
+                    <div className="flex-[1.3] w-full flex flex-col items-center justify-center relative z-10 mt-6 lg:mt-0">
+                      <div className="w-full rounded-2xl overflow-hidden bg-slate-900 border-4 border-slate-800 shadow-[0_20px_50px_rgba(0,0,0,0.15)] relative group hover:scale-[1.01] transition-transform duration-500 flex flex-col">
+                        
+                        {/* Browser mockup header */}
+                        <div className="bg-slate-950 px-4 py-2 border-b border-slate-800/80 flex items-center gap-2 shrink-0">
+                          <div className="flex gap-1.5">
+                            <span className="w-2.5 h-2.5 rounded-full bg-rose-500 block" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 block" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 block" />
+                          </div>
+                          <div className="mx-auto bg-slate-900/60 text-slate-500 text-[9px] font-bold px-8 py-0.5 rounded-md font-mono border border-slate-800/40 select-none">
+                            kapasitemax.com/ders-calis
+                          </div>
+                        </div>
+
+                        {/* Screen study image */}
+                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-950">
+                          <img 
+                            src={slide.studyImg} 
+                            alt={`${slide.studentName} KapasiteMax Canlı Çalışma`} 
+                            className="w-full h-full object-cover select-none group-hover:scale-105 transition-transform duration-700 ease-out"
+                          />
+                          
+                          {/* Glow & Badge overlays on the image */}
+                          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-60 pointer-events-none" />
+                          
+                          <div className="absolute bottom-3 left-3 bg-slate-950/80 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-xl flex items-center gap-2 shadow-lg">
+                            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                            <span className="text-[10px] font-black text-white uppercase tracking-wider">
+                              {slide.badgeLabel}
+                            </span>
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Slider Arrow Controls */}
+          <button onClick={prevSlide} className="absolute left-6 md:left-12 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-indigo-600 hover:bg-white shadow-xl transition-all hover:scale-115 hidden md:flex cursor-pointer">
             <ChevronLeft className="w-6 h-6" />
           </button>
-          <button onClick={nextSlide} className="absolute right-4 md:right-10 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white/80 backdrop-blur border border-slate-200 flex items-center justify-center text-slate-600 hover:text-indigo-600 hover:bg-white shadow-lg transition-all hover:scale-110 hidden md:flex">
+          <button onClick={nextSlide} className="absolute right-6 md:left-auto md:right-12 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-indigo-600 hover:bg-white shadow-xl transition-all hover:scale-115 hidden md:flex cursor-pointer">
             <ChevronRight className="w-6 h-6" />
           </button>
 
-          {/* Slider Dots */}
-          <div className="flex justify-center gap-3 mt-12 relative z-20">
-            {[0, 1, 2].map((dot) => (
+          {/* Slider Dots indicators */}
+          <div className="flex justify-center gap-3.5 mt-8 relative z-20">
+            {slides.map((slide) => (
               <button
-                key={dot}
-                onClick={() => setCurrentSlide(dot)}
-                className={`h-3 rounded-full transition-all duration-300 ${currentSlide === dot ? 'bg-indigo-600 w-8' : 'bg-slate-300 hover:bg-indigo-400 w-3'}`}
+                key={slide.id}
+                onClick={() => setCurrentSlide(slide.id)}
+                className={`h-3 rounded-full transition-all duration-500 cursor-pointer ${
+                  currentSlide === slide.id 
+                    ? 'bg-gradient-to-r from-indigo-600 to-rose-500 w-10 shadow-md shadow-indigo-600/20' 
+                    : 'bg-slate-300 hover:bg-indigo-400 w-3'
+                }`}
               />
             ))}
           </div>
-
         </div>
       </section>
 
-      {/* Features: Gamification Focus (Light Mode) */}
+      {/* Gamified Learning Features Section */}
       <section id="ozellikler" className="py-24 bg-white relative border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-black text-slate-900 uppercase tracking-wider mb-4">Yeni Nesil Sınav Hazırlığı</h2>
-            <p className="text-slate-600 max-w-2xl mx-auto text-lg">Geleneksel eğitim metotlarını, modern teknoloji ve oyunlaştırma mekanikleriyle birleştirdik. YKS ve LGS'ye hazırlanırken eğlenin.</p>
+          <div className="text-center mb-16 flex flex-col items-center">
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-rose-50 border border-rose-100 text-rose-600 text-xs font-black uppercase tracking-widest mb-4 rounded-full">
+              <Smile className="w-4 h-4 text-rose-600 animate-bounce" /> EĞLENEREK MAKSİMUM BAŞARI
+            </div>
+            <h2 className="text-3xl md:text-5xl font-black text-slate-900 uppercase tracking-tight mb-4">
+              Klasik Eğitimi Geride Bırakın
+            </h2>
+            <p className="text-slate-600 max-w-2xl mx-auto text-base md:text-lg font-medium leading-relaxed">
+              KapasiteMax, sıkıcı ezberler yerine oyunlaştırma mekanikleri, anlık düellolar ve kişiselleştirilmiş rehberlik ile öğrenmeyi heyecan dolu bir serüvene dönüştürür.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="bg-slate-50 border border-slate-200 p-8 rounded-3xl hover:bg-white hover:shadow-xl transition-all group">
-              <div className="w-14 h-14 rounded-2xl bg-orange-100 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <Swords className="w-7 h-7 text-orange-600" />
+            
+            {/* Gamification feature */}
+            <div className="bg-slate-50 border border-slate-200 p-8 rounded-[32px] hover:bg-white hover:shadow-2xl transition-all group duration-300">
+              <div className="w-14 h-14 rounded-2xl bg-amber-100 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
+                <Gamepad2 className="w-7 h-7 text-amber-600" />
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">Birebir Düellolar</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">Gerçek öğrencilerle eşleşerek zamana ve bilgiye karşı yarışın. Kazandıkça puan toplayın ve sıralamanızı yükseltin.</p>
+              <h3 className="text-xl font-bold text-slate-900 mb-3 group-hover:text-amber-600 transition-colors uppercase tracking-wide">Karakter Gelişimi</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Mete Han, Sultan Alparslan veya Fatih Sultan Mehmet avatarlarından birini seçin. Soruları bildikçe seviye atlayın ve benzersiz zırhlar kazanın!
+              </p>
             </div>
             
-            <div className="bg-slate-50 border border-slate-200 p-8 rounded-3xl hover:bg-white hover:shadow-xl transition-all group">
-              <div className="w-14 h-14 rounded-2xl bg-amber-100 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <Trophy className="w-7 h-7 text-amber-600" />
+            {/* Live Duels feature */}
+            <div className="bg-slate-50 border border-slate-200 p-8 rounded-[32px] hover:bg-white hover:shadow-2xl transition-all group duration-300">
+              <div className="w-14 h-14 rounded-2xl bg-rose-100 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
+                <Swords className="w-7 h-7 text-rose-600" />
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">Ulusal Lig Sistemi</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">Bronz, Gümüş, Altın ve Elmas Ligleri. Türkiye genelindeki yüz binlerce öğrenci arasındaki gerçek yerinizi görün.</p>
+              <h3 className="text-xl font-bold text-slate-900 mb-3 group-hover:text-rose-500 transition-colors uppercase tracking-wide">Soru Arenası</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Türkiye genelinde binlerce akranınızla canlı düellolara çıkın! Zamanla yarışarak soruları doğru yanıtlayın, liglerde altın basamağa tırmanın.
+              </p>
             </div>
 
-            <div className="bg-slate-50 border border-slate-200 p-8 rounded-3xl hover:bg-white hover:shadow-xl transition-all group">
-              <div className="w-14 h-14 rounded-2xl bg-indigo-100 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+            {/* AI Coach feature */}
+            <div className="bg-slate-50 border border-slate-200 p-8 rounded-[32px] hover:bg-white hover:shadow-2xl transition-all group duration-300">
+              <div className="w-14 h-14 rounded-2xl bg-indigo-100 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
                 <BrainCircuit className="w-7 h-7 text-indigo-600" />
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">Akıllı Eksik Analizi</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">Yapay zeka destekli altyapımız, çözdüğünüz sorulardan yola çıkarak eksik konularınızı tespit eder ve size özel testler hazırlar.</p>
+              <h3 className="text-xl font-bold text-slate-900 mb-3 group-hover:text-indigo-600 transition-colors uppercase tracking-wide">AI Rehber Antrenör</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Yapay zeka antrenörümüz zayıf kaldığın konuları anında tespit eder ve sana özel nokta atışı telafi testleri sunarak zaman kaybını önler.
+              </p>
             </div>
 
-            <div className="bg-slate-50 border border-slate-200 p-8 rounded-3xl hover:bg-white hover:shadow-xl transition-all group">
-              <div className="w-14 h-14 rounded-2xl bg-cyan-100 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <Gamepad2 className="w-7 h-7 text-cyan-600" />
+            {/* Interactive Live Rooms feature */}
+            <div className="bg-slate-50 border border-slate-200 p-8 rounded-[32px] hover:bg-white hover:shadow-2xl transition-all group duration-300">
+              <div className="w-14 h-14 rounded-2xl bg-emerald-100 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
+                <Video className="w-7 h-7 text-emerald-600" />
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">Tarihi Kahramanlar</h3>
-              <p className="text-sm text-slate-600 leading-relaxed">Mete Han, Sultan Alparslan, Fatih, Yavuz ve Kanuni gibi ecdadımızı avatar olarak seçin. Onların mirasıyla gücünüze güç katın.</p>
+              <h3 className="text-xl font-bold text-slate-900 mb-3 group-hover:text-emerald-600 transition-colors uppercase tracking-wide">Canlı Soru Çözümü</h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Eğlenceli canlı etüt odalarında uzman öğretmenlerimizle buluşun. Zorlandığınız soruları canlı olarak gösterin ve anında çözümlerini öğrenin.
+              </p>
             </div>
+
           </div>
         </div>
       </section>
 
-      {/* Target Audiences / Exams */}
-      <section id="sinavlar" className="py-24 relative overflow-hidden bg-slate-50">
-        <div className="absolute top-1/2 left-0 w-[40%] h-[40%] bg-indigo-200 blur-[120px] rounded-full pointer-events-none opacity-50" />
+      {/* Sınıflara Göre Eğitim Kademeleri */}
+      <section id="siniflar" className="py-24 bg-slate-50 relative overflow-hidden">
+        <div className="absolute top-1/2 left-0 w-[450px] h-[450px] bg-rose-200 blur-[130px] rounded-full pointer-events-none opacity-40" />
         
         <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <div className="flex flex-col lg:flex-row gap-16 items-center">
+          <div className="text-center mb-16 flex flex-col items-center">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-100 text-amber-700 text-xs font-black uppercase tracking-widest mb-4 rounded-lg">
+              🌱 HER DÜZEYE ÖZEL İÇERİK
+            </div>
+            <h2 className="text-3xl md:text-5xl font-black text-slate-900 uppercase tracking-tight mb-4">
+              Sınıf Seviyesine Göre Eğlence Dolu Eğitim
+            </h2>
+            <p className="text-slate-600 max-w-2xl mx-auto text-base font-semibold leading-relaxed">
+              İlkokulun renkli dünyasından YKS hazırlığının odaklı maratonuna kadar tüm öğrencilerimizin yanındayız.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             
-            <div className="flex-1">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold uppercase tracking-widest mb-6">
-                Müfredata %100 Uyumlu
+            {/* İlkokul Card */}
+            <div className="bg-white border border-slate-200 rounded-[32px] p-6 shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1">
+              <div>
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-400 to-yellow-500 flex items-center justify-center text-white mb-6 shadow-md shadow-amber-500/10">
+                  <Smile className="w-6 h-6" />
+                </div>
+                <h3 className="text-2xl font-black text-slate-900 uppercase mb-3 group-hover:text-amber-500 transition-colors">İlkokul Kademesi</h3>
+                <span className="text-[10px] font-black uppercase tracking-widest bg-amber-100 text-amber-700 px-3 py-1 rounded-md border border-amber-200 block w-max mb-4">
+                  1, 2, 3 ve 4. Sınıflar
+                </span>
+                <p className="text-xs text-slate-650 leading-relaxed mb-6">
+                  Okuma yazmayı pekiştiren eğlenceli görsel aktiviteler, temel matematik oyunları ve hayal gücünü geliştiren interaktif resimli hikayeler!
+                </p>
               </div>
-              <h2 className="text-4xl md:text-5xl font-black text-slate-900 leading-tight mb-6">
-                Senin için tasarlandı, <br/><span className="text-indigo-600">akıllı altyapı.</span>
-              </h2>
-              <p className="text-lg text-slate-600 mb-8">
-                Tüm sınav gruplarına özel olarak hazırlanmış içerikler, zengin soru havuzu ve detaylı rehberlik.
-              </p>
-              
-              <ul className="space-y-4">
-                <li className="flex items-center gap-3">
-                  <div className="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center"><CheckCircle2 className="w-4 h-4 text-emerald-600" /></div>
-                  <span className="font-semibold text-slate-800">YKS (TYT - AYT) Sayısal & Eşit Ağırlık</span>
-                </li>
-                <li className="flex items-center gap-3">
-                  <div className="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center"><CheckCircle2 className="w-4 h-4 text-emerald-600" /></div>
-                  <span className="font-semibold text-slate-800">LGS (8. Sınıf Lise Geçiş Sınavı)</span>
-                </li>
-                <li className="flex items-center gap-3">
-                  <div className="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center"><CheckCircle2 className="w-4 h-4 text-emerald-600" /></div>
-                  <span className="font-semibold text-slate-800">5, 6, 7 ve 9, 10, 11. Sınıf Müfredat Takviyeleri</span>
-                </li>
+              <ul className="space-y-3 mb-8 border-t border-slate-100 pt-5 text-xs text-slate-700 font-bold">
+                <li className="flex items-center gap-2">⭐ Eğlenceli Boyamalı Matematik</li>
+                <li className="flex items-center gap-2">⭐ İnteraktif Türkçe Masalları</li>
+                <li className="flex items-center gap-2">⭐ Resimli Kelime Kartları</li>
               </ul>
             </div>
 
-            <div className="flex-1 grid grid-cols-2 gap-4">
-              <div className="bg-white border border-slate-200 rounded-3xl p-6 aspect-square flex flex-col items-center justify-center text-center transform translate-y-8 shadow-md hover:shadow-xl transition-all">
-                <Globe className="w-10 h-10 text-indigo-600 mb-4" />
-                <h4 className="font-bold text-lg text-slate-900 mb-1">Coğrafya</h4>
-                <span className="text-xs text-slate-500 font-bold uppercase">3,500+ Soru</span>
+            {/* Ortaokul Card */}
+            <div className="bg-white border border-slate-200 rounded-[32px] p-6 shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1">
+              <div>
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-500 to-indigo-600 flex items-center justify-center text-white mb-6 shadow-md shadow-purple-500/10">
+                  <Trophy className="w-6 h-6" />
+                </div>
+                <h3 className="text-2xl font-black text-slate-900 uppercase mb-3 group-hover:text-purple-600 transition-colors">Ortaokul & LGS</h3>
+                <span className="text-[10px] font-black uppercase tracking-widest bg-purple-100 text-purple-700 px-3 py-1 rounded-md border border-purple-200 block w-max mb-4">
+                  5, 6, 7 ve 8. Sınıflar
+                </span>
+                <p className="text-xs text-slate-650 leading-relaxed mb-6">
+                  Lise Giriş Sınavı (LGS) maratonuna eğlenceli hazırlık. Anlık lig karşılaşmaları, yeni nesil soru havuzu ve yapay zeka destekli rehberlik hizmeti!
+                </p>
               </div>
-              <div className="bg-white border border-cyan-200 rounded-3xl p-6 aspect-square flex flex-col items-center justify-center text-center shadow-lg hover:shadow-xl transition-all">
-                <Activity className="w-10 h-10 text-cyan-600 mb-4" />
-                <h4 className="font-bold text-lg text-slate-900 mb-1">Matematik</h4>
-                <span className="text-xs text-cyan-600 font-bold uppercase">8,000+ Soru</span>
+              <ul className="space-y-3 mb-8 border-t border-slate-100 pt-5 text-xs text-slate-700 font-bold">
+                <li className="flex items-center gap-2">⭐ LGS Liderlik Tablosu Ligleri</li>
+                <li className="flex items-center gap-2">⭐ Yapay Zeka Hata Analitiği</li>
+                <li className="flex items-center gap-2">⭐ Canlı Soru Düello Arenası</li>
+              </ul>
+            </div>
+
+            {/* Lise Card */}
+            <div className="bg-white border border-slate-200 rounded-[32px] p-6 shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1">
+              <div>
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-rose-500 to-pink-600 flex items-center justify-center text-white mb-6 shadow-md shadow-rose-500/10">
+                  <GraduationCap className="w-6 h-6" />
+                </div>
+                <h3 className="text-2xl font-black text-slate-900 uppercase mb-3 group-hover:text-rose-500 transition-colors">Lise & YKS</h3>
+                <span className="text-[10px] font-black uppercase tracking-widest bg-rose-100 text-rose-700 px-3 py-1 rounded-md border border-rose-200 block w-max mb-4">
+                  9, 10, 11, 12 ve Mezun
+                </span>
+                <p className="text-xs text-slate-655 leading-relaxed mb-6">
+                  Üniversite sınavı hazırlığında netleri katlayan YKS derece kampları, canlı etütler, konu tarama quizleri ve detaylı kazanım eksik analitiği.
+                </p>
               </div>
-              <div className="bg-white border border-orange-200 rounded-3xl p-6 aspect-square flex flex-col items-center justify-center text-center transform translate-y-8 shadow-md hover:shadow-xl transition-all">
-                <BookOpen className="w-10 h-10 text-orange-500 mb-4" />
-                <h4 className="font-bold text-lg text-slate-900 mb-1">Tarih</h4>
-                <span className="text-xs text-orange-600 font-bold uppercase">4,200+ Soru</span>
-              </div>
-              <div className="bg-white border border-slate-200 rounded-3xl p-6 aspect-square flex flex-col items-center justify-center text-center shadow-md hover:shadow-xl transition-all">
-                <Activity className="w-10 h-10 text-emerald-600 mb-4" />
-                <h4 className="font-bold text-lg text-slate-900 mb-1">Fen Bilimleri</h4>
-                <span className="text-xs text-slate-500 font-bold uppercase">6,000+ Soru</span>
-              </div>
+              <ul className="space-y-3 mb-8 border-t border-slate-100 pt-5 text-xs text-slate-700 font-bold">
+                <li className="flex items-center gap-2">⭐ YKS Derece Kampları</li>
+                <li className="flex items-center gap-2">⭐ Haftalık Canlı Soru Etütleri</li>
+                <li className="flex items-center gap-2">⭐ Detaylı Net Artış Grafikleri</li>
+              </ul>
             </div>
 
           </div>
@@ -447,22 +581,21 @@ export default function LandingPage() {
 
       {/* Pricing Section */}
       <section id="fiyatlandirma" className="py-24 bg-white relative border-t border-slate-200 overflow-hidden">
-        {/* Decorative background glow for pricing section */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-7xl h-[600px] pointer-events-none opacity-20">
           <div className="absolute top-[20%] left-[10%] w-[30%] h-[30%] bg-indigo-300 blur-[130px] rounded-full" />
           <div className="absolute bottom-[20%] right-[10%] w-[35%] h-[35%] bg-cyan-200 blur-[130px] rounded-full" />
         </div>
 
         <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <div className="text-center mb-20">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-50 border border-indigo-150 text-indigo-600 text-xs font-black uppercase tracking-widest mb-4 shadow-sm animate-pulse">
+          <div className="text-center mb-20 flex flex-col items-center">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-600 text-xs font-black uppercase tracking-widest mb-4 shadow-sm animate-pulse">
               <Zap className="w-4 h-4" /> UYGUN FİYAT - MAKSİMUM BAŞARI
             </div>
-            <h2 className="text-4xl md:text-6xl font-black text-slate-900 uppercase tracking-tight mb-4">
+            <h2 className="text-3xl md:text-5xl font-black text-slate-900 uppercase tracking-tight mb-4">
               Abonelik & Paket Planları
             </h2>
-            <p className="text-slate-650 max-w-2xl mx-auto text-lg md:text-xl font-medium">
-              Platformumuza katılın. Hedeflerinize en uygun paketi seçerek YKS ve LGS başarınızı şansa bırakmayın.
+            <p className="text-slate-600 max-w-2xl mx-auto text-base font-semibold leading-relaxed">
+              Platformumuza katılın. Yaş grubunuza ve hedeflerinize en uygun paketi seçerek YKS ve LGS başarınızı şansa bırakmayın.
             </p>
           </div>
 
@@ -481,7 +614,6 @@ export default function LandingPage() {
                       : "bg-white border border-slate-200 shadow-md hover:shadow-xl text-slate-800"
                   }`}
                 >
-                  {/* Decorative Glow inside highlighted cards */}
                   {isHighlighted && (
                     <div className="absolute -inset-px bg-gradient-to-br from-indigo-500/20 to-cyan-500/20 rounded-[22px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
                   )}
@@ -494,7 +626,7 @@ export default function LandingPage() {
                           {isPremium ? "Tam Kapsamlı" : "Birebir İlgi"}
                         </span>
                       ) : (
-                        <span className="px-3.5 py-1 bg-slate-100 border border-slate-200 text-slate-650 text-[10px] font-bold uppercase tracking-wider rounded-full">
+                        <span className="px-3.5 py-1 bg-slate-100 border border-slate-200 text-slate-600 text-[10px] font-bold uppercase tracking-wider rounded-full">
                           Popüler Paket
                         </span>
                       )}
@@ -507,7 +639,7 @@ export default function LandingPage() {
                     <h3 className={`text-2xl font-black tracking-tight mb-2 relative z-10 ${isHighlighted ? 'text-white' : 'text-slate-900'}`}>
                       {plan.name}
                     </h3>
-                    <p className={`text-sm leading-relaxed mb-6 min-h-[48px] relative z-10 ${isHighlighted ? 'text-slate-350' : 'text-slate-550'}`}>
+                    <p className={`text-sm leading-relaxed mb-6 min-h-[48px] relative z-10 ${isHighlighted ? 'text-slate-300' : 'text-slate-500'}`}>
                       {plan.description}
                     </p>
                     
@@ -515,7 +647,7 @@ export default function LandingPage() {
                     <div className={`rounded-2xl p-5 border flex flex-col mb-8 relative z-10 transition-all duration-300 group-hover:scale-[1.02] ${
                       isHighlighted 
                         ? "bg-slate-900/80 border-white/5 shadow-inner" 
-                        : "bg-slate-50 border-slate-150 shadow-sm"
+                        : "bg-slate-50 border-slate-200 shadow-sm"
                     }`}>
                       <div className="flex items-baseline gap-1">
                         <span className={`text-4xl font-black tracking-tight ${isHighlighted ? 'text-indigo-400' : 'text-indigo-600'}`}>
@@ -526,7 +658,7 @@ export default function LandingPage() {
                         </span>
                       </div>
                       <span className={`text-[10px] font-bold uppercase tracking-widest mt-1.5 ${isHighlighted ? 'text-indigo-300/60' : 'text-indigo-500/80'}`}>
-                        Kredi Kartı / Taksit İmkanı
+                        Kredi Kartı / Taksit İmkânı
                       </span>
                     </div>
 
@@ -556,7 +688,7 @@ export default function LandingPage() {
                           : "bg-slate-900 hover:bg-slate-800 text-white shadow-lg"
                       }`}
                     >
-                      {isHighlighted ? "Hemen Başla & Yüksel" : "Paketi Satın Al"}
+                      {isHighlighted ? "Hemen Başla & Yüksel" : "Pakete Kayıt Ol"}
                     </Link>
                   </div>
                 </div>
@@ -569,9 +701,9 @@ export default function LandingPage() {
       {/* Portals Section */}
       <section id="paneller" className="py-24 relative border-t border-slate-200 bg-slate-50">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-black text-slate-900 uppercase tracking-wider mb-4">Sisteme Giriş Portalları</h2>
-            <p className="text-slate-600 text-lg">Rolünüze uygun paneli seçin ve hemen giriş yapın.</p>
+          <div className="text-center mb-16 flex flex-col items-center">
+            <h2 className="text-3xl font-black text-slate-900 uppercase tracking-widest mb-4">Sisteme Giriş Portalları</h2>
+            <p className="text-slate-600 text-base font-semibold">Rolünüze uygun paneli seçin ve maceraya anında atılın.</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-5xl mx-auto">
@@ -582,8 +714,8 @@ export default function LandingPage() {
               <div className="w-12 h-12 rounded-xl bg-emerald-100 flex items-center justify-center mb-4">
                 <GraduationCap className="w-6 h-6 text-emerald-600" />
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-2">Öğrenci</h3>
-              <p className="text-sm text-slate-500 font-medium flex items-center gap-2 group-hover:text-emerald-600 transition-colors">
+              <h3 className="text-xl font-bold text-slate-900 mb-2 group-hover:text-emerald-600 transition-colors uppercase">Öğrenci Paneli</h3>
+              <p className="text-xs text-slate-500 font-bold flex items-center gap-2 group-hover:text-emerald-600 transition-colors uppercase tracking-wider">
                 Giriş Yap <ChevronRight className="w-4 h-4" />
               </p>
             </Link>
@@ -595,8 +727,8 @@ export default function LandingPage() {
               <div className="w-12 h-12 rounded-xl bg-cyan-100 flex items-center justify-center mb-4">
                 <BookOpen className="w-6 h-6 text-cyan-600" />
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-2">Öğretmen</h3>
-              <p className="text-sm text-slate-500 font-medium flex items-center gap-2 group-hover:text-cyan-600 transition-colors">
+              <h3 className="text-xl font-bold text-slate-900 mb-2 group-hover:text-cyan-600 transition-colors uppercase">Öğretmen Paneli</h3>
+              <p className="text-xs text-slate-500 font-bold flex items-center gap-2 group-hover:text-cyan-600 transition-colors uppercase tracking-wider">
                 Giriş Yap <ChevronRight className="w-4 h-4" />
               </p>
             </Link>
@@ -608,8 +740,8 @@ export default function LandingPage() {
               <div className="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center mb-4">
                 <Users className="w-6 h-6 text-amber-600" />
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-2">Veli</h3>
-              <p className="text-sm text-slate-500 font-medium flex items-center gap-2 group-hover:text-amber-600 transition-colors">
+              <h3 className="text-xl font-bold text-slate-900 mb-2 group-hover:text-amber-600 transition-colors uppercase">Veli İzleme</h3>
+              <p className="text-xs text-slate-500 font-bold flex items-center gap-2 group-hover:text-amber-600 transition-colors uppercase tracking-wider">
                 Giriş Yap <ChevronRight className="w-4 h-4" />
               </p>
             </Link>
@@ -621,8 +753,8 @@ export default function LandingPage() {
               <div className="w-12 h-12 rounded-xl bg-rose-100 flex items-center justify-center mb-4">
                 <Activity className="w-6 h-6 text-rose-600" />
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-2">Yönetim</h3>
-              <p className="text-sm text-slate-500 font-medium flex items-center gap-2 group-hover:text-rose-600 transition-colors">
+              <h3 className="text-xl font-bold text-slate-900 mb-2 group-hover:text-rose-600 transition-colors uppercase">Yönetici Paneli</h3>
+              <p className="text-xs text-slate-500 font-bold flex items-center gap-2 group-hover:text-rose-600 transition-colors uppercase tracking-wider">
                 Giriş Yap <ChevronRight className="w-4 h-4" />
               </p>
             </Link>
@@ -634,13 +766,13 @@ export default function LandingPage() {
       <footer className="border-t border-slate-200 bg-white py-12">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center shadow-md">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-400 via-rose-500 to-indigo-700 flex items-center justify-center shadow-md">
               <BookOpen className="w-4 h-4 text-white" />
             </div>
-            <span className="font-black uppercase tracking-widest text-slate-900">Bilinir</span>
+            <span className="font-black uppercase tracking-widest text-slate-900">KapasiteMax</span>
           </div>
           
-          <div className="flex flex-wrap justify-center gap-6 text-sm text-slate-600 font-medium">
+          <div className="flex flex-wrap justify-center gap-6 text-sm text-slate-600 font-bold">
             <Link href="/hakkimizda" className="hover:text-indigo-600 transition-colors">Hakkımızda</Link>
             <Link href="/iletisim" className="hover:text-indigo-600 transition-colors">İletişim</Link>
             <Link href="/gizlilik-politikasi" className="hover:text-indigo-600 transition-colors">Gizlilik Politikası</Link>
@@ -648,7 +780,7 @@ export default function LandingPage() {
           </div>
           
           <div className="text-slate-500 text-xs font-semibold">
-            &copy; 2026 Bilinir Eğitim Teknolojileri. Tüm hakları saklıdır.
+            &copy; 2026 KapasiteMax Eğitim Teknolojileri. Tüm hakları saklıdır.
           </div>
         </div>
       </footer>

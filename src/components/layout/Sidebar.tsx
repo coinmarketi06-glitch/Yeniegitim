@@ -92,7 +92,7 @@ export function Sidebar({ role }: SidebarProps) {
         return (
           <>
             <div className="px-3 py-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Öğrenci Paneli</div>
-            <div className="flex flex-col gap-0.5 max-h-[calc(100vh-140px)] overflow-y-auto pr-1 custom-scrollbar">
+            <div className="flex flex-col gap-0.5">
               {studentNav.main.filter(item => isRouteAllowed(item.href)).map((item) => {
                 const IconComponent = IconMap[item.iconName] || Map;
                 return (
@@ -131,7 +131,7 @@ export function Sidebar({ role }: SidebarProps) {
         return (
           <>
             <div className="px-3 py-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Öğretmen Paneli</div>
-            <div className="flex flex-col gap-0.5 max-h-[calc(100vh-230px)] overflow-y-auto pr-1 custom-scrollbar">
+            <div className="flex flex-col gap-0.5">
               {teacherNav.map((item) => {
                 const IconComponent = IconMap[item.iconName] || BookOpen;
                 return (
@@ -294,7 +294,7 @@ export function Sidebar({ role }: SidebarProps) {
             <div className="w-8 h-8 rounded bg-indigo-600 flex items-center justify-center mr-3">
               <Server className="w-4 h-4 text-white" />
             </div>
-            <span className="text-lg font-bold tracking-tight text-white">Fetih<span className="text-indigo-400 font-light">Admin</span></span>
+            <span className="text-lg font-bold tracking-tight text-white">KapasiteMax<span className="text-indigo-400 font-light"> Yönetim</span></span>
           </div>
         );
       case "teacher":
@@ -303,13 +303,13 @@ export function Sidebar({ role }: SidebarProps) {
             <div className="w-8 h-8 rounded-md bg-cyan-600 flex items-center justify-center mr-3">
               <BookOpen className="w-5 h-5 text-white" />
             </div>
-            <span className="text-xl font-bold tracking-tight text-slate-100">Fetih<span className="text-cyan-500 font-light">Edu</span></span>
+            <span className="text-xl font-bold tracking-tight text-slate-100">KapasiteMax<span className="text-cyan-500 font-light"> Öğretmen</span></span>
           </div>
         );
       case "parent":
         return (
           <div className="mb-12 w-full flex justify-start items-center pt-6 px-6">
-            <span className="text-2xl font-bold tracking-tight text-white">Fetih<span className="text-cyan-500 font-light">Veli</span></span>
+            <span className="text-2xl font-bold tracking-tight text-white">KapasiteMax<span className="text-cyan-500 font-light"> Veli</span></span>
           </div>
         );
       default:
@@ -318,7 +318,7 @@ export function Sidebar({ role }: SidebarProps) {
             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/20">
               <Shield className="w-6 h-6 text-white" />
             </div>
-            <span className="hidden lg:block ml-4 text-xl font-bold tracking-widest text-white">FETİH</span>
+            <span className="hidden lg:block ml-4 text-xl font-bold tracking-widest text-white">KapasiteMax Öğrenci</span>
           </div>
         );
     }

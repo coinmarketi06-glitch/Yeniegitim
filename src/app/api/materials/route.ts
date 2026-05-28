@@ -56,7 +56,7 @@ export async function GET(request: Request) {
     }
 
     const planId = profile.subscription_plan_id || "plan-1-sinif";
-    const studentGrade = profile.grade || "1. Sınıf";
+    const studentGrade = profile.grade || "İlkokul 1. Sınıf";
 
     // 4. Veritabanından planın yetkilerini ve sınıf yetkilerini alalım
     let allowedTypes: string[] = [];
@@ -77,11 +77,11 @@ export async function GET(request: Request) {
       if (Array.isArray(planData.allowed_grades)) {
         allowedGrades = planData.allowed_grades;
       } else {
-        allowedGrades = ["1. Sınıf", "2. Sınıf", "3. Sınıf", "4. Sınıf", "8. Sınıf", "12. Sınıf"];
+        allowedGrades = ["İlkokul 1. Sınıf", "İlkokul 2. Sınıf", "İlkokul 3. Sınıf", "İlkokul 4. Sınıf", "Ortaokul 8. Sınıf", "12. Sınıf"];
       }
     } else {
       allowedTypes = PLAN_ENTITLEMENT_FALLBACKS[planId] || ["video", "pdf", "quiz"];
-      allowedGrades = ["1. Sınıf", "2. Sınıf", "3. Sınıf", "4. Sınıf", "8. Sınıf", "12. Sınıf"];
+      allowedGrades = ["İlkokul 1. Sınıf", "İlkokul 2. Sınıf", "İlkokul 3. Sınıf", "İlkokul 4. Sınıf", "Ortaokul 8. Sınıf", "12. Sınıf"];
     }
 
     // Sınıf düzeyi yetkisini denetle

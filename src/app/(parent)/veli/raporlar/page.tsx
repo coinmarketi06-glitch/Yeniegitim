@@ -314,7 +314,7 @@ export default function ReportsPage() {
             {/* Report Header */}
             <div className="border-b-4 border-indigo-900 pb-6 mb-8 flex justify-between items-end print:pb-4 print:mb-6">
               <div>
-                <h2 className="text-4xl font-black text-indigo-950 uppercase tracking-tighter mb-2">Fetih Akademi</h2>
+                <h2 className="text-4xl font-black text-indigo-950 uppercase tracking-tighter mb-2">KapasiteMax Akademi</h2>
                 <h3 className="text-2xl font-bold text-slate-600">Aylık Gelişim Karnesi</h3>
               </div>
               <div className="text-right">
@@ -391,7 +391,7 @@ export default function ReportsPage() {
 
             {/* Footer */}
             <div className="mt-16 pt-8 border-t border-slate-200 text-center text-slate-400 text-xs font-semibold uppercase tracking-widest print:absolute print:bottom-10 print:left-0 print:right-0">
-              Bu karne Fetih Akademi Eğitim Algoritmaları tarafından otomatik oluşturulmuştur.
+              Bu karne KapasiteMax Akademi Eğitim Algoritmaları tarafından otomatik oluşturulmuştur.
             </div>
 
           </div>

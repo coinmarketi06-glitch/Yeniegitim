@@ -18,7 +18,7 @@ const PLAN_ENTITLEMENT_FALLBACKS: Record<string, string[]> = {
 };
 
 // HMAC için kullanılacak gizli anahtar
-const SECRET_KEY = process.env.MEDIA_HMAC_SECRET || "bilinir_ancient_gatekeeper_secret_key_9876";
+const SECRET_KEY = process.env.MEDIA_HMAC_SECRET || "kapasitemax_ancient_gatekeeper_secret_key_9876";
 
 export async function GET(
   request: Request,

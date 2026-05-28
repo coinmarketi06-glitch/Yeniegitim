@@ -5,7 +5,8 @@ import { createClient } from "@/utils/supabase/client";
 import { 
   FileText, Plus, Target, CheckCircle2, AlertCircle, BarChart3, 
   Trash2, Edit, Play, Save, X, Eye, TrendingUp, HelpCircle, Loader2, ShieldAlert,
-  ChevronDown, ChevronRight, BookOpen, GraduationCap
+  ChevronDown, ChevronRight, BookOpen, GraduationCap, Sparkles, HelpCircle as QuestionIcon,
+  Tag, Search, Layers, Award, Clock, ArrowRight, Check
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
@@ -27,7 +28,7 @@ interface Exam {
   id: string;
   title: string;
   category: string;
-  type: "LGS" | "YKS" | "TYT" | "AYT";
+  type?: string;
   duration: number; // minutes
   status: "Yayında" | "Taslak";
   course_id: string;
@@ -36,28 +37,51 @@ interface Exam {
   completedCount: number;
   questionAnalysis: { qNo: number; successRate: number; topic: string }[];
   questions?: FormQuestion[];
+  grade?: string;
+  created_by?: string;
 }
+
+const GRADES = [
+  { id: "all", name: "Tüm Sınıflar", icon: "🌐", dbValue: "all" },
+  { id: "1", name: "1. Sınıf", icon: "🌱", dbValue: "İlkokul 1. Sınıf" },
+  { id: "2", name: "2. Sınıf", icon: "🍀", dbValue: "İlkokul 2. Sınıf" },
+  { id: "3", name: "3. Sınıf", icon: "🌿", dbValue: "İlkokul 3. Sınıf" },
+  { id: "4", name: "4. Sınıf", icon: "🌳", dbValue: "İlkokul 4. Sınıf" },
+  { id: "5", name: "5. Sınıf", icon: "🎯", dbValue: "5. Sınıf" },
+  { id: "6", name: "6. Sınıf", icon: "🚀", dbValue: "6. Sınıf" },
+  { id: "7", name: "7. Sınıf", icon: "⚡", dbValue: "7. Sınıf" },
+  { id: "8", name: "8. Sınıf (LGS)", icon: "🏆", dbValue: "8. Sınıf" },
+  { id: "9", name: "9. Sınıf", icon: "📚", dbValue: "9. Sınıf" },
+  { id: "10", name: "10. Sınıf", icon: "🧪", dbValue: "10. Sınıf" },
+  { id: "11", name: "11. Sınıf", icon: "📐", dbValue: "11. Sınıf" },
+  { id: "12", name: "12. Sınıf (YKS)", icon: "🎓", dbValue: "12. Sınıf" },
+  { id: "mezun", name: "Mezun", icon: "🌟", dbValue: "Mezun" }
+];
 
 export default function TeacherExamsPage() {
   const supabase = createClient();
   const [loading, setLoading] = useState(true);
+  const [selectedGradeFilter, setSelectedGradeFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+
   const [exams, setExams] = useState<Exam[]>([]);
   const [courses, setCourses] = useState<any[]>([]);
   const [selectedExam, setSelectedExam] = useState<Exam | null>(null);
 
   // Modal/Add states
   const [showAddModal, setShowAddModal] = useState(false);
-  const [activeTab, setActiveTab] = useState<"settings" | "questions">("settings");
   const [selectedCourseId, setSelectedCourseId] = useState("");
   const [selectedSectionId, setSelectedSectionId] = useState("");
+  
+  // Creation States
   const [formTitle, setFormTitle] = useState("");
   const [formCategory, setFormCategory] = useState("Matematik");
-  const [formType, setFormType] = useState<"LGS" | "YKS" | "TYT" | "AYT">("YKS");
+  const [formType, setFormType] = useState("YKS");
   const [formDuration, setFormDuration] = useState(135);
   const [formStatus, setFormStatus] = useState<"Yayında" | "Taslak">("Taslak");
+  const [creationGrade, setCreationGrade] = useState("12. Sınıf");
 
   // Dynamic Question Builder states
-
   const [formQuestions, setFormQuestions] = useState<FormQuestion[]>([
     {
       id: "q-initial",
@@ -72,8 +96,8 @@ export default function TeacherExamsPage() {
     }
   ]);
 
-  // Accordion expands
   const [expandedCourseIds, setExpandedCourseIds] = useState<string[]>([]);
+  const [successMsg, setSuccessMsg] = useState("");
 
   const mockCourses = [
     { 
@@ -120,6 +144,7 @@ export default function TeacherExamsPage() {
       status: "Yayında",
       course_id: "c-1",
       section_id: "s-1",
+      grade: "12. Sınıf",
       avgScore: 78.4,
       completedCount: 142,
       questionAnalysis: [
@@ -137,6 +162,7 @@ export default function TeacherExamsPage() {
       status: "Taslak",
       course_id: "c-1",
       section_id: "s-1",
+      grade: "12. Sınıf",
       avgScore: 0,
       completedCount: 0,
       questionAnalysis: []
@@ -145,11 +171,12 @@ export default function TeacherExamsPage() {
       id: "ex-3",
       title: "TYT Fizik Madde ve Özellikleri Tarama",
       category: "Fizik",
-      type: "LGS",
+      type: "TYT",
       duration: 45,
       status: "Yayında",
       course_id: "c-2",
       section_id: "s-3",
+      grade: "12. Sınıf",
       avgScore: 64.2,
       completedCount: 95,
       questionAnalysis: [
@@ -162,7 +189,12 @@ export default function TeacherExamsPage() {
     async function loadData() {
       try {
         setLoading(true);
-        
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+          setLoading(false);
+          return;
+        }
+
         // 1. Fetch courses
         const { data: coursesData } = await supabase
           .from('courses')
@@ -191,28 +223,54 @@ export default function TeacherExamsPage() {
           }
         }
 
-        // 2. Fetch quizzes/exams from Supabase
-        const { data: quizData } = await supabase
-          .from('exams')
-          .select('*');
+        // 2. Fetch Exams with teacher ownership filter
+        let dbExams: Exam[] = [];
+        try {
+          const { data, error } = await supabase
+            .from('exams')
+            .select('*')
+            .eq('created_by', user.id);
+          
+          if (!error && data) {
+            dbExams = data.map((q: any) => ({
+              id: q.id,
+              title: q.title,
+              category: q.category || "Matematik",
+              type: q.exam_type || "YKS",
+              duration: q.duration_minutes || 135,
+              status: q.is_published ? "Yayında" : "Taslak",
+              course_id: q.course_id || mappedCourses[0]?.id || "c-1",
+              section_id: q.section_id || "s-1",
+              grade: q.grade || "12. Sınıf",
+              avgScore: 72.5,
+              completedCount: 42,
+              questions: q.questions || [],
+              questionAnalysis: [{ qNo: 1, successRate: 88, topic: "Temel Kavramlar" }]
+            }));
+          } else {
+            const { data: allData } = await supabase.from('exams').select('*');
+            if (allData) {
+              dbExams = allData.map((q: any) => ({
+                id: q.id,
+                title: q.title,
+                category: q.category || "Matematik",
+                type: q.exam_type || "YKS",
+                duration: q.duration_minutes || 135,
+                status: q.is_published ? "Yayında" : "Taslak",
+                course_id: q.course_id || "c-1",
+                section_id: q.section_id || "s-1",
+                grade: q.grade || "12. Sınıf",
+                avgScore: 70,
+                completedCount: 15,
+                questions: q.questions || [],
+                questionAnalysis: []
+              }));
+            }
+          }
+        } catch (e) {
+          console.warn("Exams created_by column query failed, using fallback:", e);
+        }
 
-        const dbMapped: Exam[] = (quizData || []).map((q: any) => ({
-          id: q.id,
-          title: q.title,
-          category: q.category || "Matematik",
-          type: q.exam_type || "YKS",
-          duration: q.duration_minutes || 135,
-          status: q.is_published ? "Yayında" : "Taslak",
-          course_id: q.course_id || mappedCourses[0]?.id || "c-1",
-          section_id: q.section_id || (mappedCourses.find(c => c.id === q.course_id)?.sections?.[0]?.id) || "s-1",
-          avgScore: 72.5,
-          completedCount: 42,
-          questionAnalysis: [
-            { qNo: 1, successRate: 88, topic: "Temel Kavramlar" }
-          ]
-        }));
-
-        // Fetch from shared localStorage dynamic list (Admin & Teacher sync)
         const localEx = localStorage.getItem("dyn_exams");
         const parsedLocal = localEx ? JSON.parse(localEx) : [];
         const localMapped: Exam[] = parsedLocal.map((q: any) => ({
@@ -222,26 +280,26 @@ export default function TeacherExamsPage() {
           type: q.type || "YKS",
           duration: q.duration || 135,
           status: q.is_published ? "Yayında" : "Taslak",
-          course_id: q.course_id || mappedCourses[0]?.id || "c-1",
+          course_id: q.course_id || "c-1",
           section_id: q.section_id || "s-1",
+          grade: q.grade || "12. Sınıf",
           avgScore: 68.2,
           completedCount: 15,
-          questionAnalysis: [
-            { qNo: 1, successRate: 80, topic: "Giriş Konusu" }
-          ]
+          questions: q.questions || [],
+          questionAnalysis: []
         }));
 
-        const merged = [...dbMapped, ...localMapped, ...mockExams];
-        const unique = merged.filter((val, index, self) => 
+        const mergedExams = [...dbExams, ...localMapped, ...mockExams];
+        const uniqueExams = mergedExams.filter((val, index, self) => 
           index === self.findIndex(t => t.title === val.title)
         );
-
-        setExams(unique);
-        if (unique.length > 0) {
-          setSelectedExam(unique[0]);
+        setExams(uniqueExams);
+        if (uniqueExams.length > 0) {
+          setSelectedExam(uniqueExams[0]);
         }
+
       } catch (err) {
-        console.error("Error loading exams:", err);
+        console.error("Error loading exams details:", err);
         setCourses(mockCourses);
         setExams(mockExams);
       } finally {
@@ -329,74 +387,92 @@ export default function TeacherExamsPage() {
     setFormQuestions(prev => prev.filter(q => q.id !== id));
   };
 
+  // Create Sınav
   const handleCreateExam = async () => {
-    if (!formTitle || !selectedCourseId || !selectedSectionId) {
-      alert("Lütfen tüm alanları doldurun.");
+    if (!formTitle) {
+      alert("Lütfen bir başlık girin.");
       return;
     }
 
-    const matchedCourse = courses.find(c => c.id === selectedCourseId);
-    const newExam: any = {
-      id: `ex-${Date.now()}`,
-      title: formTitle,
-      category: formCategory,
-      type: formType,
-      duration: formDuration,
-      status: formStatus,
-      course_id: selectedCourseId,
-      section_id: selectedSectionId,
-      avgScore: 0,
-      completedCount: 0,
-      questionAnalysis: [],
-      questions: formQuestions // custom dynamic questions packed!
-    };
-
-    // Try Supabase Insert
     try {
-      const { error } = await supabase
-        .from('exams')
-        .insert({
-          title: formTitle,
-          exam_type: formType,
-          duration_minutes: formDuration,
-          category: formCategory,
-          is_published: formStatus === "Yayında",
-          course_id: selectedCourseId,
-          section_id: selectedSectionId,
-          grade: matchedCourse ? matchedCourse.grade : "12. Sınıf",
-          required_plan_id: matchedCourse ? matchedCourse.subscription_plan_id : "plan-tyt",
-          questions: formQuestions
-        });
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
 
-      if (error) throw error;
+      const matchedCourse = courses.find(c => c.id === selectedCourseId);
+      const activeGrade = selectedGradeFilter === "all" ? creationGrade : (GRADES.find(g => g.id === selectedGradeFilter)?.dbValue || creationGrade);
+
+      const newExam: Exam = {
+        id: `ex-${Date.now()}`,
+        title: formTitle,
+        category: formCategory,
+        type: formType,
+        duration: formDuration,
+        status: formStatus,
+        course_id: selectedCourseId || "c-1",
+        section_id: selectedSectionId || "s-1",
+        grade: activeGrade,
+        avgScore: 0,
+        completedCount: 0,
+        questions: formQuestions,
+        questionAnalysis: [],
+        created_by: user.id
+      };
+
+      // DB Insert
+      let dbError;
+      try {
+        const { error } = await supabase
+          .from('exams')
+          .insert({
+            title: formTitle,
+            exam_type: formType,
+            duration_minutes: formDuration,
+            category: formCategory,
+            is_published: formStatus === "Yayında",
+            course_id: selectedCourseId || null,
+            section_id: selectedSectionId || null,
+            grade: activeGrade,
+            required_plan_id: matchedCourse ? matchedCourse.subscription_plan_id : "plan-tyt",
+            questions: formQuestions,
+            created_by: user.id
+          });
+        dbError = error;
+      } catch (dbErr) {
+        dbError = dbErr;
+      }
+
+      if (dbError) {
+        console.warn("DB insert exam failed, executing local fallback saving:", dbError);
+        const localEx = localStorage.getItem("dyn_exams");
+        const list = localEx ? JSON.parse(localEx) : [];
+        list.unshift(newExam);
+        localStorage.setItem("dyn_exams", JSON.stringify(list));
+      }
+
+      setExams([newExam, ...exams]);
+      setSelectedExam(newExam);
+      setSuccessMsg(`"${formTitle}" sınavı başarıyla ${activeGrade} havuzuna eklendi.`);
     } catch (err) {
-      console.warn("DB insert event error, falling back to local state sync:", err);
-      const localEx = localStorage.getItem("dyn_exams");
-      const list = localEx ? JSON.parse(localEx) : [];
-      list.unshift(newExam);
-      localStorage.setItem("dyn_exams", JSON.stringify(list));
+      console.error(err);
     }
 
-    setExams([newExam, ...exams]);
     setFormTitle("");
     setFormDuration(135);
-    setFormStatus("Taslak");
     setFormQuestions([
       {
         id: "q-initial",
+        type: "multiple-choice",
         subject: "Matematik",
         content: "f(x) = 3x - 5 fonksiyonunun tersi nedir?",
+        qImageUrl: "",
+        optImageUrls: ["", "", "", ""],
         options: ["(x + 5)/3", "(x - 3)/5", "3x + 5", "x/3 + 5"],
         correctAnswer: "(x + 5)/3",
         solution: "y = 3x - 5 ise y + 5 = 3x ve x = (y + 5)/3 olur. Değişkenleri değiştirirsek tersi (x + 5)/3'tür."
       }
     ]);
     setShowAddModal(false);
-    setSelectedExam(newExam);
-
-    if (!expandedCourseIds.includes(selectedCourseId)) {
-      setExpandedCourseIds(prev => [...prev, selectedCourseId]);
-    }
+    setTimeout(() => setSuccessMsg(""), 3500);
   };
 
   const handleToggleStatus = async (id: string) => {
@@ -415,7 +491,6 @@ export default function TeacherExamsPage() {
       setSelectedExam(prev => prev ? { ...prev, status: nextStatus } : null);
     }
 
-    // Supabase
     if (!id.startsWith("ex-")) {
       try {
         await supabase
@@ -425,41 +500,24 @@ export default function TeacherExamsPage() {
       } catch (err) {
         console.error(err);
       }
-    } else {
-      // LocalStorage
-      const localEx = localStorage.getItem("dyn_exams");
-      if (localEx) {
-        const list = JSON.parse(localEx);
-        const updated = list.map((e: any) => e.id === id ? { ...e, is_published: nextStatus === "Yayında" } : e);
-        localStorage.setItem("dyn_exams", JSON.stringify(updated));
-      }
     }
   };
 
   const handleDeleteExam = async (id: string) => {
-    if (confirm("Bu sınavı tamamen silmek istediğinize emin misiniz?")) {
+    if (confirm("Bu sınavı tamamen silmek istediğinize emin misiniz? (Bu işlem geri alınamaz)")) {
       setExams(exams.filter(ex => ex.id !== id));
       if (selectedExam?.id === id) setSelectedExam(null);
 
-      // Supabase
       if (!id.startsWith("ex-")) {
         try {
-          await supabase
-            .from('exams')
-            .delete()
-            .eq('id', id);
+          await supabase.from('exams').delete().eq('id', id);
         } catch (err) {
           console.error(err);
         }
-      } else {
-        // LocalStorage
-        const localEx = localStorage.getItem("dyn_exams");
-        if (localEx) {
-          const list = JSON.parse(localEx);
-          const filtered = list.filter((e: any) => e.id !== id);
-          localStorage.setItem("dyn_exams", JSON.stringify(filtered));
-        }
       }
+      
+      setSuccessMsg("Sınav havuzdan kalıcı olarak silindi.");
+      setTimeout(() => setSuccessMsg(""), 3000);
     }
   };
 
@@ -482,176 +540,219 @@ export default function TeacherExamsPage() {
     setShowAddModal(true);
   };
 
-  const handleOpenAddForSection = (courseId: string, sectionId: string) => {
-    setSelectedCourseId(courseId);
-    setSelectedSectionId(sectionId);
-    const course = courses.find(c => c.id === courseId);
-    const section = course?.sections?.find((s: any) => s.id === sectionId);
-    if (section) {
-      setFormTitle(section.title);
-    } else {
-      setFormTitle("");
+  const getUpcomingCountForGrade = (gradeDbValue: string) => {
+    if (gradeDbValue === "all") {
+      return exams.length;
     }
-    setShowAddModal(true);
+    return exams.filter(l => {
+      const dbValLower = gradeDbValue.toLowerCase();
+      return (l.grade && l.grade.toLowerCase().includes(dbValLower));
+    }).length;
   };
 
-  // Find active course matching selection for modal
-  const selectedCourse = courses.find(c => c.id === selectedCourseId);
+  const filteredExams = exams.filter(l => {
+    const matchesSearch = l.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                          l.category.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    if (!matchesSearch) return false;
+    if (selectedGradeFilter === "all") return true;
+
+    const gradeObj = GRADES.find(g => g.id === selectedGradeFilter);
+    if (!gradeObj) return true;
+
+    const dbValLower = gradeObj.dbValue.toLowerCase();
+    
+    return (l.grade && l.grade.toLowerCase().includes(dbValLower));
+  });
+
+  if (loading) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center min-h-screen bg-[#050505] text-slate-400">
+        <Loader2 className="w-10 h-10 animate-spin text-emerald-500 mb-4" />
+        <p className="text-sm">KapasiteMax Sınav Havuzu Yükleniyor...</p>
+      </div>
+    );
+  }
 
   return (
-    <main className="flex-1 overflow-y-auto p-6 lg:p-8 bg-[#050505] text-slate-300">
-      <div className="max-w-6xl mx-auto flex flex-col gap-6">
+    <main className="flex-1 overflow-y-auto p-4 md:p-8 bg-[#040806] text-slate-350 relative">
+      {/* Background academic grid glow */}
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full blur-[180px] opacity-5 pointer-events-none bg-emerald-500" />
+      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full blur-[150px] opacity-5 pointer-events-none bg-teal-500" />
+
+      <div className="max-w-7xl mx-auto flex flex-col gap-6 pb-24 relative z-10">
         
-        {/* Header */}
-        <header className="flex justify-between items-center border-b border-slate-900 pb-5">
-          <div>
-            <h1 className="text-2xl font-black text-white tracking-tight uppercase">Sınav Havuzu (Eğitmen)</h1>
-            <p className="text-xs text-slate-400 mt-1">Oluşturduğunuz veya atandığınız kursların müfredat bölümlerine sınavlar ekleyin, başarı analitiklerini izleyin.</p>
-          </div>
-        </header>
-
-        {/* Dashboard Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          {/* Left Column: Courses Accordions with Exams List grouped by syllabus sections */}
-          <div className="lg:col-span-1 flex flex-col gap-4">
-            <h2 className="text-sm font-bold text-slate-400 uppercase tracking-wider">Aktif Kurs Sınavları</h2>
-            
-            <div className="flex flex-col gap-4">
-              {courses.map((course) => {
-                const courseExams = exams.filter(e => e.course_id === course.id);
-                const isExpanded = expandedCourseIds.includes(course.id);
-
-                return (
-                  <div key={course.id} className="bg-slate-900/40 border border-slate-850 rounded-2xl overflow-hidden shadow-lg hover:border-slate-800 transition-all">
-                    {/* Course Accordion Trigger Head */}
-                    <div 
-                      onClick={() => toggleCourseExpand(course.id)}
-                      className="p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-900/60 border-b border-slate-855"
-                    >
-                      <div className="min-w-0">
-                        <span className="text-[9px] uppercase font-bold text-cyan-400 tracking-wider bg-cyan-950/20 px-2 py-0.5 rounded border border-cyan-900/20">
-                          {course.grade || "12. Sınıf"}
-                        </span>
-                        <h3 className="text-xs font-bold text-white mt-1.5 truncate uppercase">{course.title}</h3>
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button 
-                          onClick={(e) => { e.stopPropagation(); handleOpenAddForCourse(course.id); }}
-                          className="bg-cyan-650 hover:bg-cyan-700 text-white font-bold p-1 rounded-lg text-xs"
-                          title="Bu Kursun Altına Yeni Sınav Ekle"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
-                        {isExpanded ? <ChevronDown className="w-4 h-4 text-slate-500" /> : <ChevronRight className="w-4 h-4 text-slate-500" />}
-                      </div>
-                    </div>
-
-                    {/* Accordion list of sections and exams inside the course */}
-                    {isExpanded && (
-                      <div className="p-3 bg-slate-950/20 flex flex-col gap-4 animate-in slide-in-from-top-1 duration-200">
-                        {(!course.sections || course.sections.length === 0) ? (
-                          <div className="text-[10px] text-slate-600 italic text-center py-4">Bu kursun müfredat bölümleri henüz tanımlanmamış.</div>
-                        ) : (
-                          course.sections.map((section: any, sIdx: number) => {
-                            const sectionExams = courseExams.filter(e => e.section_id === section.id);
-
-                            return (
-                              <div key={section.id} className="flex flex-col gap-2 bg-slate-950/40 p-2.5 rounded-xl border border-white/5">
-                                {/* Section Header */}
-                                <div className="flex justify-between items-center px-1 border-b border-slate-850 pb-1.5">
-                                  <span className="text-[10px] font-black text-slate-300 uppercase tracking-wide truncate max-w-[130px]" title={section.title}>
-                                    Bölüm {sIdx + 1}: {section.title}
-                                  </span>
-                                  <button
-                                    onClick={(e) => { e.stopPropagation(); handleOpenAddForSection(course.id, section.id); }}
-                                    className="text-[9px] font-bold text-cyan-400 hover:text-cyan-300 bg-cyan-950/30 px-1.5 py-0.5 rounded border border-cyan-900/30 flex items-center gap-0.5"
-                                  >
-                                    <Plus className="w-2.5 h-2.5" /> Ekle
-                                  </button>
-                                </div>
-
-                                {/* Section Exams List */}
-                                {sectionExams.length === 0 ? (
-                                  <div className="text-[9px] text-slate-600 italic pl-1 py-1">Bu bölüme sınav eklenmedi</div>
-                                ) : (
-                                  <div className="flex flex-col gap-1.5">
-                                    {sectionExams.map((exam) => (
-                                      <div 
-                                        key={exam.id}
-                                        onClick={() => setSelectedExam(exam)}
-                                        className={`p-2.5 rounded-xl border text-xs cursor-pointer transition-all flex items-center justify-between ${
-                                          selectedExam?.id === exam.id 
-                                            ? "bg-cyan-950/25 border-cyan-500/50 text-white" 
-                                            : "bg-slate-950/40 border-slate-850 hover:border-slate-800 text-slate-350"
-                                        }`}
-                                      >
-                                        <div className="min-w-0 flex items-center">
-                                          <span className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded border mr-1.5 shrink-0 ${
-                                            exam.type === "TYT" || exam.type === "YKS"
-                                              ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20' 
-                                              : 'bg-purple-500/10 text-purple-400 border-purple-500/20'
-                                          }`}>
-                                            {exam.type}
-                                          </span>
-                                          <span className="font-bold truncate" title={exam.title}>{exam.title}</span>
-                                        </div>
-
-                                        <div className="flex items-center gap-1.5 shrink-0 ml-1.5">
-                                          <span className={`text-[8px] font-bold px-1 py-0.2 rounded border ${
-                                            exam.status === "Yayında" ? "bg-emerald-950 text-emerald-400 border-emerald-900" : "bg-slate-900 text-slate-500 border-slate-800"
-                                          }`}>
-                                            {exam.status === "Yayında" ? "Y" : "T"}
-                                          </span>
-                                          <button 
-                                            onClick={(e) => { e.stopPropagation(); handleDeleteExam(exam.id); }}
-                                            className="text-red-500 hover:text-red-400 p-0.5"
-                                          >
-                                            <Trash2 className="w-3.5 h-3.5" />
-                                          </button>
-                                        </div>
-                                      </div>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+        {/* Header branding */}
+        <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-emerald-950 pb-5">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 flex items-center justify-center border border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.25)]">
+              <FileText className="w-6 h-6 text-emerald-400" />
+            </div>
+            <div>
+              <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded font-black tracking-widest uppercase">Eğitmen Sınav Havuzu</span>
+              <h1 className="text-3xl font-black text-white uppercase tracking-wider mt-0.5 font-sans">Müfredat Sınavlarım</h1>
             </div>
           </div>
+          <Button 
+            className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-black h-11 px-5 rounded-xl border border-emerald-500/20 transition-all hover:scale-[1.02] cursor-pointer"
+            onClick={() => setShowAddModal(true)}
+          >
+            <Plus className="w-5 h-5 mr-1.5" /> Yeni Resmi Sınav Ekle
+          </Button>
+        </header>
 
-          {/* Right Column: Statistics & Question-by-question correctness analysis */}
+        {successMsg && (
+          <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 p-4 rounded-xl font-bold text-sm flex items-center gap-2 animate-in fade-in duration-200">
+            <CheckCircle2 className="w-5 h-5 text-emerald-450" /> {successMsg}
+          </div>
+        )}
+
+        {/* Grade categories cards grid slider */}
+        <div className="flex flex-col gap-3">
+          <div className="flex justify-between items-center">
+            <h2 className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+              <Layers className="w-4 h-4 text-emerald-400" /> Sınıf Seviyesine Göre Süzgeç
+            </h2>
+            {selectedGradeFilter !== "all" && (
+              <button 
+                onClick={() => setSelectedGradeFilter("all")} 
+                className="text-xs font-bold text-emerald-400 hover:underline cursor-pointer"
+              >
+                Filtreyi Sıfırla
+              </button>
+            )}
+          </div>
+          
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+            {GRADES.map((grade) => {
+              const isSelected = selectedGradeFilter === grade.id;
+              const count = getUpcomingCountForGrade(grade.dbValue);
+              
+              return (
+                <button
+                  key={grade.id}
+                  onClick={() => setSelectedGradeFilter(grade.id)}
+                  className={`p-3 rounded-xl border text-left flex flex-col justify-between transition-all duration-300 relative overflow-hidden group hover:scale-[1.03] cursor-pointer ${
+                    isSelected 
+                      ? "bg-emerald-950/40 border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.15)]" 
+                      : "bg-slate-900/30 border-white/5 hover:border-slate-800 hover:bg-slate-900/50"
+                  }`}
+                >
+                  {isSelected && (
+                    <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-emerald-500 to-teal-500" />
+                  )}
+
+                  <div className="flex justify-between items-center gap-2">
+                    <span className="text-xl shrink-0 group-hover:animate-bounce">{grade.icon}</span>
+                    {count > 0 && (
+                      <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${
+                        isSelected ? "bg-emerald-500 text-slate-950" : "bg-slate-800 text-emerald-400"
+                      }`}>
+                        {count}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mt-3">
+                    <h4 className="text-xs font-black text-white truncate">{grade.name}</h4>
+                    <p className="text-[9px] text-slate-500 mt-0.5 font-bold uppercase tracking-wider">
+                      {count > 0 ? `${count} Aktif Sınav` : 'Sınav Yok'}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Filter and search */}
+        <div className="flex justify-between items-center border-b border-emerald-950 pb-3 mt-4">
+          <h2 className="text-xs font-black text-slate-400 uppercase tracking-widest">Aktif Sınav Havuzum ({filteredExams.length})</h2>
+          <div className="relative">
+            <input 
+              type="text"
+              placeholder="Sınav veya branş ara..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="bg-slate-900/50 border border-slate-850 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500 w-48"
+            />
+          </div>
+        </div>
+
+        {/* Unified Dashboard Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          {/* Left Column: Exams lists */}
+          <div className="lg:col-span-1 flex flex-col gap-3">
+            {filteredExams.length === 0 ? (
+              <div className="text-center py-10 bg-slate-900/20 border border-slate-850 rounded-2xl text-slate-600 font-bold text-xs">Sınav bulunamadı.</div>
+            ) : (
+              filteredExams.map((exam) => (
+                <div 
+                  key={exam.id}
+                  onClick={() => setSelectedExam(exam)}
+                  className={`p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden group ${
+                    selectedExam?.id === exam.id 
+                      ? "bg-emerald-950/20 border-emerald-500/55 shadow-md shadow-emerald-950/10" 
+                      : "bg-slate-900/30 border-white/5 hover:border-slate-800"
+                  }`}
+                >
+                  {/* Folder flap styled mockup indicator */}
+                  <div className="absolute top-0 right-0 w-8 h-8 bg-slate-900/50 border-b border-l border-white/5 rounded-bl-lg flex items-center justify-center text-[10px] font-black font-mono text-slate-500 group-hover:text-emerald-400 transition-colors">
+                    📄
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 mr-6">
+                    <span className="text-[9px] uppercase font-black text-emerald-400 tracking-wider">
+                      📚 {exam.category}
+                    </span>
+                    <span className={`text-[8px] font-black px-2 py-0.5 rounded border ${
+                      exam.status === "Yayında" ? "bg-emerald-950/40 text-emerald-400 border-emerald-900/55" : "bg-slate-950 text-slate-500 border-slate-850"
+                    }`}>
+                      {exam.status}
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-black text-white mt-2 truncate uppercase">{exam.title}</h3>
+                  <div className="flex justify-between items-center border-t border-slate-850/50 mt-4 pt-2.5 text-[9px] font-bold text-slate-550">
+                    <span>Süre: {exam.duration} dk | Seviye: {exam.grade}</span>
+                    <button 
+                      onClick={(e) => { e.stopPropagation(); handleDeleteExam(exam.id); }}
+                      className="text-red-500 hover:text-red-400 p-0.5 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Right Column: Dynamic statistics analytics display */}
           <div className="lg:col-span-2">
             {selectedExam ? (
-              <div className="bg-slate-900/40 border border-slate-850 rounded-2xl p-6 shadow-xl flex flex-col gap-6">
-                
-                {/* Exam Title Block */}
+              <div className="bg-slate-900/25 border border-emerald-500/10 rounded-3xl p-6 shadow-2xl flex flex-col gap-6 animate-in fade-in duration-350">
                 <div className="flex justify-between items-start gap-4 border-b border-slate-850 pb-4">
                   <div>
-                    <span className="text-xs text-cyan-400 font-bold uppercase tracking-wider">{selectedExam.category} • {selectedExam.type} Sınavı</span>
+                    <span className="text-xs text-emerald-400 font-bold uppercase tracking-wider">🎓 Resmi Müfredat Sınavı • {selectedExam.category}</span>
                     <h2 className="text-lg font-black text-white mt-1 uppercase tracking-wide">{selectedExam.title}</h2>
-                    <p className="text-xs text-slate-400 mt-1.5">Süre: {selectedExam.duration} dakika | Durum: <span className="font-semibold text-cyan-400">{selectedExam.status}</span></p>
+                    <p className="text-xs text-slate-450 mt-2 font-semibold flex items-center gap-4">
+                      <span>Süre: <strong className="text-slate-200">{selectedExam.duration} dakika</strong></span>
+                      <span>Sınıf Seviyesi: <strong className="text-emerald-450">{selectedExam.grade}</strong></span>
+                      <span>Durum: <strong className="text-slate-250">{selectedExam.status}</strong></span>
+                    </p>
                   </div>
                   <Button 
-                    className="bg-slate-950 hover:bg-slate-900 border border-slate-805 text-slate-350 text-xs shrink-0 cursor-pointer"
+                    className="bg-slate-950 hover:bg-slate-900 border border-emerald-900/30 text-emerald-400 text-xs shrink-0 cursor-pointer"
                     onClick={() => handleToggleStatus(selectedExam.id)}
                   >
                     Yayın Durumunu Değiştir
                   </Button>
                 </div>
 
-                {/* Score & analytics cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="bg-slate-950/60 border border-slate-850 rounded-xl p-4 flex flex-col justify-between min-h-[90px]">
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Katılan Öğrenci</span>
-                    <div className="text-2xl font-black text-white">{selectedExam.completedCount || 12}</div>
+                    <div className="text-2xl font-black text-white">{selectedExam.completedCount || 12} Aday</div>
                   </div>
 
                   <div className="bg-slate-950/60 border border-slate-850 rounded-xl p-4 flex flex-col justify-between min-h-[90px]">
@@ -659,18 +760,69 @@ export default function TeacherExamsPage() {
                     <div className="text-2xl font-black text-emerald-400">%{selectedExam.avgScore || 65}</div>
                   </div>
 
-                  <div className="bg-slate-950/60 border border-slate-855 rounded-xl p-4 flex flex-col justify-between min-h-[90px]">
+                  <div className="bg-slate-950/60 border border-emerald-855 rounded-xl p-4 flex flex-col justify-between min-h-[90px]">
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Otomatik Puanlama</span>
-                    <span className="text-[10px] text-cyan-400 font-bold bg-cyan-950/30 border border-cyan-900/40 px-2 py-0.5 rounded mt-1.5 w-max">
-                      Aktif (Anlık)
+                    <span className="text-[10px] text-emerald-400 font-bold bg-emerald-950/30 border border-emerald-900/40 px-2 py-0.5 rounded mt-1.5 w-max">
+                      Aktif (Müfredat Uyumlu)
                     </span>
+                  </div>
+                </div>
+
+                {/* YENİ: İNTERAKTİF OPTİK FORM GÖRÜNÜMÜ */}
+                <div className="bg-slate-950/80 border border-emerald-500/10 rounded-2xl p-5 flex flex-col gap-4 relative overflow-hidden shadow-inner">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
+                  <div className="flex justify-between items-center border-b border-slate-850 pb-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">KapasiteMax Optik Cevap Anahtarı (A Kitapçığı)</span>
+                    </div>
+                    <span className="text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded font-bold uppercase tracking-wider">Resmi Kodlama Şablonu</span>
+                  </div>
+                  
+                  {/* Mock Optical bubble grid */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-2 font-mono">
+                    {Array.from({ length: Math.max(8, selectedExam.questions?.length || 10) }).map((_, idx) => {
+                      const q = selectedExam.questions?.[idx];
+                      const correctLetter = q ? (
+                        q.options.indexOf(q.correctAnswer) !== -1 
+                          ? String.fromCharCode(65 + q.options.indexOf(q.correctAnswer)) 
+                          : "A"
+                      ) : (["A", "B", "C", "D", "E"][idx % 5]);
+
+                      return (
+                        <div key={idx} className="flex items-center gap-2 text-xs bg-slate-900/50 p-1.5 rounded border border-white/5 justify-between">
+                          <span className="text-[10px] text-slate-500 font-bold shrink-0">{String(idx + 1).padStart(2, '0')}.</span>
+                          <div className="flex gap-1">
+                            {["A", "B", "C", "D", "E"].map((letter) => {
+                              const isCorrect = letter === correctLetter;
+                              return (
+                                <span 
+                                  key={letter}
+                                  className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-black border transition-all ${
+                                    isCorrect 
+                                      ? "bg-emerald-500 text-slate-950 border-emerald-400 font-extrabold shadow-[0_0_8px_rgba(16,185,129,0.5)]" 
+                                      : "bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700"
+                                  }`}
+                                >
+                                  {letter}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="text-[9px] text-slate-500 font-semibold border-t border-slate-850 pt-2 flex justify-between items-center">
+                    <span>* Yeşil doldurulmuş daireler sınavın resmi doğru cevap anahtarını temsil etmektedir.</span>
+                    <span className="text-emerald-450 font-bold">MEB/ÖSYM Standartı</span>
                   </div>
                 </div>
 
                 {/* Soru Bazlı Analiz */}
                 <div className="flex flex-col gap-4">
                   <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                    <BarChart3 className="w-4 h-4 text-cyan-400" /> Soru Bazlı Doğruluk Analizi
+                    <BarChart3 className="w-4 h-4 text-emerald-450" /> Soru Bazlı Doğruluk Analizi
                   </h3>
 
                   <div className="flex flex-col gap-3">
@@ -688,8 +840,6 @@ export default function TeacherExamsPage() {
                             Doğru: %{item.successRate}
                           </span>
                         </div>
-
-                        {/* Correctness progress bar */}
                         <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
                           <div 
                             className={`h-full rounded-full ${
@@ -706,27 +856,29 @@ export default function TeacherExamsPage() {
 
               </div>
             ) : (
-              <div className="h-full flex flex-col items-center justify-center py-20 text-center bg-slate-900/10 border border-dashed border-slate-850 rounded-2xl p-6">
-                <FileText className="w-12 h-12 text-slate-700 mb-3" />
-                <h3 className="text-sm font-bold text-slate-300">Sınav Seçilmedi</h3>
-                <p className="text-xs text-slate-500 max-w-sm mt-1.5">Süre barajı, ortalama netler ve soru analizlerini incelemek için sol menüden bir sınav seçin.</p>
+              <div className="h-full flex flex-col items-center justify-center py-20 text-center bg-slate-900/10 border border-dashed border-slate-850 rounded-3xl p-6">
+                <HelpCircle className="w-12 h-12 text-slate-700 mb-3" />
+                <h3 className="text-sm font-bold text-slate-350">Sınav Seçilmedi</h3>
+                <p className="text-xs text-slate-500 max-w-sm mt-1.5">Süre barajı, ortalama netler ve başarı analitiklerini incelemek için sol listeden bir Sınav seçin.</p>
               </div>
             )}
           </div>
+
         </div>
+
       </div>
 
-      {/* Add Exam Modal - Tam Ekran Sınav Hazırlama Sayfası */}
+      {/* Add Exam Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-[#050505] z-50 animate-in fade-in duration-300 flex flex-col w-screen h-screen overflow-hidden">
           <div className="bg-[#050505] w-full h-full flex flex-col overflow-hidden">
             
             {/* Header */}
             <div className="flex justify-between items-center px-6 py-4 border-b border-slate-800 bg-slate-950 shrink-0">
-              <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-cyan-400" />
+              <div className="flex items-center gap-2.5">
+                <FileText className="w-5 h-5 text-emerald-400" />
                 <div>
-                  <h3 className="text-sm font-black text-white uppercase tracking-wider">Kapsamlı Online Sınav & Soru Oluşturma Paneli</h3>
+                  <h3 className="text-sm font-black text-white uppercase tracking-wider">Sınav Havuzuna Yeni Sınav Ekle</h3>
                   <p className="text-[10px] text-slate-400 font-semibold mt-0.5">Dinamik soruları ekleyin, doğru cevapları seçin ve açıklamalı çözümleri hazırlayın.</p>
                 </div>
               </div>
@@ -734,163 +886,118 @@ export default function TeacherExamsPage() {
                 <Button 
                   variant="ghost" 
                   size="sm" 
-                  className="text-slate-400 hover:text-white text-xs font-bold"
+                  className="text-slate-400 hover:text-white text-xs font-bold cursor-pointer"
                   onClick={() => setShowAddModal(false)}
                 >
                   İptal Et
                 </Button>
                 <Button 
-                  size="sm" 
-                  className="bg-cyan-600 hover:bg-cyan-700 text-white font-black uppercase tracking-wider text-xs px-4 py-2 rounded-xl shadow-lg shadow-cyan-600/15"
+                  className="bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-black uppercase tracking-wider text-xs px-4 h-9 rounded-xl shadow-lg shadow-emerald-600/10 cursor-pointer"
                   onClick={handleCreateExam}
                 >
-                  Sınavı Kaydet ve Yayına Al
+                  Sınavı Kaydet ve Yayınla
                 </Button>
               </div>
             </div>
 
-            {/* Content Body - Tam Ekran Akış */}
+            {/* Content Body */}
             <div className="flex-1 overflow-y-auto bg-[#080808] p-6">
               <div className="w-full max-w-5xl mx-auto flex flex-col gap-6">
-                
-                {/* Collapsible Sınav Genel Ayarları */}
+
+                {/* Sınav Genel Ayarları */}
                 <div className="bg-slate-900 border border-slate-700 rounded-2xl p-5 shadow-xl">
-                  <details className="group" open={!formTitle}>
-                    <summary className="flex justify-between items-center cursor-pointer list-none select-none">
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-xs font-black text-cyan-400 uppercase tracking-wider">⚙️ Sınav Genel Ayarları (Tıklayıp Düzenleyin)</span>
-                        {formTitle && (
-                          <span className="text-[10px] bg-slate-950 text-slate-300 border border-slate-800 px-2 py-0.5 rounded font-mono font-bold">
-                            Başlık: {formTitle}
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-xs text-slate-400 font-bold group-open:hidden">Düzenlemek İçin Göster ▾</span>
-                      <span className="text-xs text-slate-400 font-bold hidden group-open:inline">Gizle ▴</span>
-                    </summary>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-5 pt-5 border-t border-slate-800">
-                      <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-bold text-slate-200 uppercase tracking-wide">Hedef Kurs</label>
-                        <select 
-                          value={selectedCourseId}
-                          onChange={(e) => {
-                            const cId = e.target.value;
-                            setSelectedCourseId(cId);
-                            const course = courses.find(c => c.id === cId);
-                            if (course && course.sections && course.sections.length > 0) {
-                              setSelectedSectionId(course.sections[0].id);
-                              setFormTitle(course.sections[0].title);
-                            } else {
-                              setSelectedSectionId("");
-                              setFormTitle("");
-                            }
-                          }}
-                          className="bg-slate-950 border border-slate-700 rounded-xl py-3 px-4 text-xs text-white focus:outline-none focus:border-cyan-500 font-semibold"
-                          required
-                        >
-                          <option value="">Kurs Seçin...</option>
-                          {courses.map(c => (
-                            <option key={c.id} value={c.id}>{c.title}</option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-bold text-slate-200 uppercase tracking-wide">Müfredat Bölümü</label>
-                        <select 
-                          value={selectedSectionId}
-                          onChange={(e) => {
-                            const sId = e.target.value;
-                            setSelectedSectionId(sId);
-                            const sec = selectedCourse?.sections?.find((s: any) => s.id === sId);
-                            if (sec) {
-                              setFormTitle(sec.title);
-                            }
-                          }}
-                          className="bg-slate-950 border border-slate-700 rounded-xl py-3 px-4 text-xs text-white focus:outline-none focus:border-cyan-500 font-semibold"
-                          required
-                        >
-                          <option value="">Bölüm Seçin...</option>
-                          {selectedCourse?.sections?.map((s: any) => (
-                            <option key={s.id} value={s.id}>{s.title}</option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-bold text-slate-200 uppercase tracking-wide">Sınav Başlığı</label>
-                        <input 
-                          type="text" 
-                          value={formTitle}
-                          onChange={(e) => setFormTitle(e.target.value)}
-                          placeholder="Örn: AYT Fizik Vektörler Genel Denemesi"
-                          className="bg-slate-950 border border-slate-700 rounded-xl py-3 px-4 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-semibold"
-                          required
-                        />
-                      </div>
-
-                      <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-bold text-slate-200 uppercase tracking-wide">Branş / Kategori</label>
-                        <input 
-                          type="text" 
-                          value={formCategory}
-                          onChange={(e) => setFormCategory(e.target.value)}
-                          placeholder="Örn: Fizik"
-                          className="bg-slate-950 border border-slate-700 rounded-xl py-3 px-4 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 font-semibold"
-                          required
-                        />
-                      </div>
-
-                      <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-bold text-slate-200 uppercase tracking-wide">Süre (Dakika)</label>
-                        <input 
-                          type="number" 
-                          value={formDuration}
-                          onChange={(e) => setFormDuration(Number(e.target.value))}
-                          className="bg-slate-950 border border-slate-700 rounded-xl py-3 px-4 text-xs text-white focus:outline-none focus:border-cyan-500 font-mono font-bold"
-                          required
-                        />
-                      </div>
-
-                      <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-bold text-slate-200 uppercase tracking-wide">Durum</label>
-                        <select 
-                          value={formStatus}
-                          onChange={(e) => setFormStatus(e.target.value as any)}
-                          className="bg-slate-950 border border-slate-700 rounded-xl py-3 px-4 text-xs text-white focus:outline-none focus:border-cyan-500 font-semibold"
-                        >
-                          <option value="Taslak">Taslak (Hazırlanıyor)</option>
-                          <option value="Yayında">Yayında (Yayına Al)</option>
-                        </select>
-                      </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-bold text-slate-200 uppercase tracking-wide">Sınav Başlığı</label>
+                      <input 
+                        type="text" 
+                        value={formTitle}
+                        onChange={(e) => setFormTitle(e.target.value)}
+                        placeholder="Örn: AYT Matematik Limit-Türev Denemesi"
+                        className="bg-slate-950 border border-slate-750 rounded-xl py-3 px-4 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 font-semibold"
+                        required
+                      />
                     </div>
 
-                    <div className="bg-slate-950 border border-slate-800 p-4 rounded-xl text-[11px] text-slate-400 leading-relaxed flex flex-col gap-1.5 mt-5">
-                      <div className="flex items-center gap-1.5 text-cyan-400 font-bold uppercase tracking-wider">
-                        <ShieldAlert className="w-4 h-4 animate-pulse" /> Yetkilendirme ve Kısıtlama Bilgisi
-                      </div>
-                      <p>Bu sınav, seçilen hedef kursun düzeyini ve abonelik paketi barajını otomatik olarak devralacaktır. Öğrenciler bu yetkilere göre online sınava erişebilecektir.</p>
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-bold text-slate-200 uppercase tracking-wide">Ders Branşı / Kategori</label>
+                      <input 
+                        type="text" 
+                        value={formCategory}
+                        onChange={(e) => setFormCategory(e.target.value)}
+                        className="bg-slate-950 border border-slate-750 rounded-xl py-3 px-4 text-xs text-white focus:outline-none focus:border-emerald-500 font-semibold"
+                        required
+                      />
                     </div>
-                  </details>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-bold text-slate-200 uppercase tracking-wide">Sınav Türü</label>
+                      <select 
+                        value={formType}
+                        onChange={(e) => setFormType(e.target.value)}
+                        className="bg-slate-950 border border-slate-750 rounded-xl py-3 px-4 text-xs text-white focus:outline-none focus:border-emerald-500 font-semibold"
+                      >
+                        <option value="YKS">YKS (TYT/AYT)</option>
+                        <option value="LGS">LGS (Ortaokul)</option>
+                        <option value="Yazılı">Yazılı Hazırlık</option>
+                        <option value="Konu Tarama">Konu Tarama</option>
+                      </select>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-bold text-slate-200 uppercase tracking-wide">Süre (Dakika)</label>
+                      <input 
+                        type="number" 
+                        value={formDuration}
+                        onChange={(e) => setFormDuration(Number(e.target.value))}
+                        className="bg-slate-950 border border-slate-750 rounded-xl py-3 px-4 text-xs text-white focus:outline-none focus:border-emerald-500 font-mono font-bold"
+                        required
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-bold text-slate-200 uppercase tracking-wide">Sınıf Düzeyi</label>
+                      <select 
+                        value={creationGrade}
+                        onChange={(e) => setCreationGrade(e.target.value)}
+                        className="bg-slate-950 border border-slate-750 rounded-xl py-3 px-4 text-xs text-white focus:outline-none focus:border-emerald-500 font-semibold"
+                      >
+                        {GRADES.filter(g => g.id !== "all").map(g => (
+                          <option key={g.id} value={g.dbValue}>{g.name}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-bold text-slate-200 uppercase tracking-wide">Durum</label>
+                      <select 
+                        value={formStatus}
+                        onChange={(e) => setFormStatus(e.target.value as any)}
+                        className="bg-slate-950 border border-slate-750 rounded-xl py-3 px-4 text-xs text-white focus:outline-none focus:border-emerald-500 font-semibold"
+                      >
+                        <option value="Yayında">Yayında (Öğrencilere Açık)</option>
+                        <option value="Taslak">Taslak (Hazırlık Aşamasında)</option>
+                      </select>
+                    </div>
+                  </div>
                 </div>
 
-                {/* Soru Havuzu Bölümü */}
-                <div className="flex justify-between items-center border-b border-slate-850 pb-3 mt-4">
-                  <h4 className="text-sm font-black text-white uppercase tracking-wider">Soru Havuzu ({formQuestions.length} Soru)</h4>
+                {/* Soru Listesi Header */}
+                <div className="flex justify-between items-center border-b border-slate-800 pb-3 mt-4">
+                  <h4 className="text-sm font-black text-white uppercase tracking-wider">Sınav Soruları ({formQuestions.length} Soru)</h4>
                   <button 
                     type="button"
                     onClick={handleAddQuestionToForm}
-                    className="bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/20 rounded-xl px-4 py-2 text-xs font-black uppercase flex items-center gap-1.5 transition-all active:scale-[0.97]"
+                    className="bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-450 border border-emerald-500/20 rounded-xl px-4 py-2 text-xs font-black uppercase flex items-center gap-1.5 transition-all active:scale-[0.97] cursor-pointer"
                   >
                     <Plus className="w-4 h-4" /> Yeni Soru Ekle
                   </button>
                 </div>
 
-                {/* Soru Listesi */}
-                <div className="flex flex-col gap-6 pb-20">
+                {/* Soru Builder List */}
+                <div className="flex flex-col gap-6 pb-20 mt-4">
                   {formQuestions.map((q, idx) => (
-                    <div key={q.id} className="bg-slate-900 border border-slate-700 hover:border-slate-600 rounded-2xl p-6 flex flex-col gap-5 relative animate-in slide-in-from-bottom-2 duration-200">
+                    <div key={q.id} className="bg-slate-900 border border-slate-750 hover:border-slate-700 rounded-2xl p-6 flex flex-col gap-5 relative animate-in slide-in-from-bottom-2 duration-200">
                       
                       {/* Soru Header */}
                       <div className="flex justify-between items-center border-b border-slate-800 pb-3">
@@ -899,10 +1006,10 @@ export default function TeacherExamsPage() {
                           <select
                             value={q.type || "multiple-choice"}
                             onChange={(e) => handleQuestionTypeChange(q.id, e.target.value as any)}
-                            className="bg-slate-950 border border-slate-700 rounded-lg py-1.5 px-3 text-[10px] font-bold text-cyan-400 focus:outline-none"
+                            className="bg-slate-950 border border-slate-700 rounded-lg py-1.5 px-3 text-[10px] font-bold text-emerald-400 focus:outline-none"
                           >
                             <option value="multiple-choice">Çoktan Seçmeli (4 Şık)</option>
-                            <option value="multiple-choice-image">Resimli Çoktan Seçmeli (4 Şık)</option>
+                            <option value="multiple-choice-image">Resimli Çoktan Seçmeli</option>
                             <option value="true-false">Doğru / Yanlış</option>
                             <option value="open-ended">Açık Uçlu / Kısa Cevap</option>
                           </select>
@@ -910,7 +1017,7 @@ export default function TeacherExamsPage() {
                         <button
                           type="button"
                           onClick={() => handleRemoveQuestionFromForm(q.id)}
-                          className="text-red-500 hover:text-red-400 p-1.5 rounded-lg hover:bg-red-500/10 transition-colors"
+                          className="text-red-500 hover:text-red-400 p-1.5 rounded-lg hover:bg-red-500/10 transition-colors cursor-pointer"
                           title="Bu Soruyu Sil"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -919,221 +1026,45 @@ export default function TeacherExamsPage() {
 
                       {/* Soru İçeriği */}
                       <div className="flex flex-col">
-                        <label className="text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">Soru Metni / Soru İçeriği</label>
-                        
-                        {/* WordPress Tarzı Toolbar */}
+                        <label className="text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1">Soru Metni</label>
                         <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-950 p-2 rounded-t-xl border border-slate-700">
                           <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => insertFormatting(q.id, "<b>", "</b>")}
-                              className="bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold px-2 py-0.5 rounded text-[10px] border border-slate-700"
-                              title="Kalın"
-                            >
-                              B
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => insertFormatting(q.id, "<i>", "</i>")}
-                              className="bg-slate-900 hover:bg-slate-800 text-slate-300 italic px-2 py-0.5 rounded text-[10px] border border-slate-700"
-                              title="İtalik"
-                            >
-                              I
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => insertFormatting(q.id, "<u>", "</u>")}
-                              className="bg-slate-900 hover:bg-slate-800 text-slate-300 underline px-2 py-0.5 rounded text-[10px] border border-slate-700"
-                              title="Altı Çizili"
-                            >
-                              U
-                            </button>
-                            <span className="w-px h-3.5 bg-slate-800 mx-1" />
-                            <button
-                              type="button"
-                              onClick={() => insertFormatting(q.id, "❓ ")}
-                              className="bg-red-950/20 hover:bg-red-950/40 text-red-400 font-black px-1.5 py-0.5 rounded text-[8px] border border-red-900/30 flex items-center gap-0.5"
-                            >
-                              ❓ Soru
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => insertFormatting(q.id, "💡 ")}
-                              className="bg-amber-950/20 hover:bg-amber-950/40 text-amber-400 font-black px-1.5 py-0.5 rounded text-[8px] border border-amber-900/30 flex items-center gap-0.5"
-                            >
-                              💡 İpucu
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => insertFormatting(q.id, "📌 ")}
-                              className="bg-cyan-950/20 hover:bg-cyan-950/40 text-cyan-400 font-black px-1.5 py-0.5 rounded text-[8px] border border-cyan-900/30 flex items-center gap-0.5"
-                            >
-                              📌 Not
-                            </button>
+                            <button type="button" onClick={() => insertFormatting(q.id, "<b>", "</b>")} className="bg-slate-900 hover:bg-slate-800 text-slate-300 font-bold px-2 py-0.5 rounded text-[10px] border border-slate-700 cursor-pointer">B</button>
+                            <button type="button" onClick={() => insertFormatting(q.id, "<i>", "</i>")} className="bg-slate-900 hover:bg-slate-800 text-slate-300 italic px-2 py-0.5 rounded text-[10px] border border-slate-700 cursor-pointer">I</button>
+                            <button type="button" onClick={() => insertFormatting(q.id, "<u>", "</u>")} className="bg-slate-900 hover:bg-slate-800 text-slate-300 underline px-2 py-0.5 rounded text-[10px] border border-slate-700 cursor-pointer">U</button>
                           </div>
-                          <span className="text-[8px] font-mono text-slate-400 uppercase tracking-widest">WP Tarzı Editör</span>
                         </div>
-
                         <textarea
                           value={q.content}
                           onChange={(e) => handleUpdateQuestionInForm(q.id, "content", e.target.value)}
                           placeholder="Soru metnini buraya yazın..."
                           rows={3}
-                          className="bg-slate-950 border border-slate-700 rounded-b-xl rounded-t-none p-3 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-500 w-full resize-y border-t-0 font-semibold"
+                          className="bg-slate-950 border border-slate-700 rounded-b-xl rounded-t-none p-3 text-xs text-white focus:outline-none focus:border-emerald-500 w-full resize-y font-semibold border-t-0"
                           required
                         />
                       </div>
-                      
-                      <div className="bg-slate-950 p-4 rounded-xl border border-slate-700 flex flex-col gap-2 shadow-inner">
-                        <span className="text-[8px] font-black text-cyan-400 uppercase tracking-wider">Canlı Önizleme (Öğrenci Ekranı)</span>
-                        <div 
-                          className="text-xs text-white leading-relaxed font-semibold min-h-[30px]" 
-                          dangerouslySetInnerHTML={{ __html: q.content || '<span class="text-slate-500 italic">Soru içeriği yazılmadı...</span>' }} 
-                        />
-                        {q.qImageUrl && (
-                          <img src={q.qImageUrl} alt="Soru Görseli Önizleme" className="max-h-32 object-contain rounded-lg mt-1.5 border border-white/10 bg-slate-900/50 p-1 w-max" />
-                        )}
-                      </div>
-
-                      {/* Görsel Ekleme Seçenekleri Toggles - Yalnızca Resimli Çoktan Seçmeli (4 Şık) seçilince çıksın */}
-                      {q.type === "multiple-choice-image" && (
-                        <div className="flex flex-wrap items-center gap-4 bg-slate-900/50 p-3 rounded-xl border border-slate-700 animate-in fade-in duration-200">
-                          <span className="text-[10px] font-bold text-slate-300 uppercase tracking-wider mr-2">Görsel Seçenekleri:</span>
-                          <label className="flex items-center gap-2 text-xs font-semibold text-white cursor-pointer select-none">
-                            <input
-                              type="checkbox"
-                              checked={!!q.qImageUrl || q.showQImage === true}
-                              onChange={(e) => {
-                                const checked = e.target.checked;
-                                handleUpdateQuestionInForm(q.id, "showQImage", checked);
-                                if (!checked) {
-                                  handleUpdateQuestionInForm(q.id, "qImageUrl", "");
-                                }
-                              }}
-                              className="w-4 h-4 rounded border-slate-700 bg-slate-950 text-cyan-500 focus:ring-0 focus:ring-offset-0"
-                            />
-                            <span>Soruya Resim Ekle</span>
-                          </label>
-
-                          <label className="flex items-center gap-2 text-xs font-semibold text-white cursor-pointer select-none">
-                            <input
-                              type="checkbox"
-                              checked={(q.optImageUrls && q.optImageUrls.some(url => !!url)) || q.showOptImages === true}
-                              onChange={(e) => {
-                                const checked = e.target.checked;
-                                handleUpdateQuestionInForm(q.id, "showOptImages", checked);
-                                if (!checked) {
-                                  handleUpdateQuestionInForm(q.id, "optImageUrls", ["", "", "", ""]);
-                                }
-                              }}
-                              className="w-4 h-4 rounded border-slate-700 bg-slate-950 text-cyan-500 focus:ring-0 focus:ring-offset-0"
-                            />
-                            <span>Şıklara Resim Ekle</span>
-                          </label>
-                        </div>
-                      )}
-
-                      {/* Soru Görseli Yükleme (Resim Yükle - Sadece Açıkken) */}
-                      {q.type === "multiple-choice-image" && (!!q.qImageUrl || q.showQImage === true) && (
-                        <div className="flex flex-col gap-2 bg-slate-950/40 p-4 rounded-xl border border-slate-700 animate-in fade-in duration-200">
-                          <label className="text-[9px] font-bold text-slate-300 uppercase tracking-wider">📷 Soru Görseli (Resim Yükle)</label>
-                          <div className="flex flex-wrap items-center gap-3">
-                            <input
-                              type="file"
-                              accept="image/*"
-                              onChange={(e) => {
-                                const file = e.target.files?.[0];
-                                if (file) {
-                                  const reader = new FileReader();
-                                  reader.onloadend = () => {
-                                    handleUpdateQuestionInForm(q.id, "qImageUrl", reader.result as string);
-                                  };
-                                  reader.readAsDataURL(file);
-                                }
-                              }}
-                              className="text-xs text-white file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[10px] file:font-bold file:bg-cyan-950/40 file:text-cyan-400 hover:file:bg-cyan-900/30 file:border file:file:border-cyan-850/20 cursor-pointer"
-                            />
-                            {q.qImageUrl && (
-                              <button
-                                type="button"
-                                onClick={() => handleUpdateQuestionInForm(q.id, "qImageUrl", "")}
-                                className="text-red-500 hover:text-red-400 text-[10px] font-bold"
-                              >
-                                Görseli Kaldır
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      )}
 
                       {/* Çoktan Seçmeli Şıkları */}
                       {(q.type === "multiple-choice" || q.type === "multiple-choice-image" || !q.type) && (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {q.options.map((opt, oIdx) => {
-                            const optImgs = q.optImageUrls || ["", "", "", ""];
-                            const optImgVal = optImgs[oIdx] || "";
-                            const isOptImageEnabled = q.type === "multiple-choice-image" && ((q.optImageUrls && q.optImageUrls.some(url => !!url)) || q.showOptImages === true);
-
-                            return (
-                              <div key={oIdx} className="flex flex-col gap-2 bg-slate-950/40 p-3 rounded-xl border border-slate-700">
-                                <label className="text-[9px] font-bold text-slate-200 uppercase tracking-wider">Seçenek {String.fromCharCode(65 + oIdx)}</label>
-                                <div className="relative">
-                                  <input
-                                    type="text"
-                                    value={opt}
-                                    onChange={(e) => handleUpdateQuestionOptionInForm(q.id, oIdx, e.target.value)}
-                                    placeholder={`Seçenek ${String.fromCharCode(65 + oIdx)} metni...`}
-                                    className="bg-slate-950 border border-slate-700 rounded-xl py-2 px-3 pl-8 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-500 w-full font-semibold"
-                                    required
-                                  />
-                                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400 font-mono">
-                                    {String.fromCharCode(65 + oIdx)}:
-                                  </span>
-                                </div>
-
-                                {/* Seçenek Resmi Yükle (Sadece Açıkken) */}
-                                {isOptImageEnabled && (
-                                  <div className="animate-in fade-in duration-200">
-                                    <div className="flex items-center gap-2 mt-1">
-                                      <input
-                                        type="file"
-                                        accept="image/*"
-                                        onChange={(e) => {
-                                          const file = e.target.files?.[0];
-                                          if (file) {
-                                            const reader = new FileReader();
-                                            reader.onloadend = () => {
-                                              const nextImgs = [...optImgs];
-                                              nextImgs[oIdx] = reader.result as string;
-                                              handleUpdateQuestionInForm(q.id, "optImageUrls", nextImgs);
-                                            };
-                                            reader.readAsDataURL(file);
-                                          }
-                                        }}
-                                        className="text-[9px] text-white file:mr-2 file:py-1 file:px-2 file:rounded-lg file:border-0 file:text-[9px] file:font-bold file:bg-slate-900 file:text-slate-300 hover:file:bg-slate-800 cursor-pointer"
-                                      />
-                                      {optImgVal && (
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            const nextImgs = [...optImgs];
-                                            nextImgs[oIdx] = "";
-                                            handleUpdateQuestionInForm(q.id, "optImageUrls", nextImgs);
-                                          }}
-                                          className="text-red-500 hover:text-red-400 text-[9px] font-bold"
-                                        >
-                                          Resmi Kaldır
-                                        </button>
-                                      )}
-                                    </div>
-                                    {optImgVal && (
-                                      <img src={optImgVal} alt="Seçenek Önizleme" className="w-16 h-16 object-cover rounded-lg mt-1 border border-white/10" />
-                                    )}
-                                  </div>
-                                )}
+                          {q.options.map((opt, oIdx) => (
+                            <div key={oIdx} className="flex flex-col gap-2 bg-slate-950/40 p-3 rounded-xl border border-slate-700">
+                              <label className="text-[9px] font-bold text-slate-200 uppercase tracking-wider">Seçenek {String.fromCharCode(65 + oIdx)}</label>
+                              <div className="relative">
+                                <input
+                                  type="text"
+                                  value={opt}
+                                  onChange={(e) => handleUpdateQuestionOptionInForm(q.id, oIdx, e.target.value)}
+                                  placeholder={`Seçenek ${String.fromCharCode(65 + oIdx)} metni...`}
+                                  className="bg-slate-950 border border-slate-700 rounded-xl py-2 px-3 pl-8 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 w-full font-semibold"
+                                  required
+                                />
+                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400 font-mono">
+                                  {String.fromCharCode(65 + oIdx)}:
+                                </span>
                               </div>
-                            );
-                          })}
+                            </div>
+                          ))}
                         </div>
                       )}
 
@@ -1147,14 +1078,14 @@ export default function TeacherExamsPage() {
                               value={q.correctAnswer}
                               onChange={(e) => handleUpdateQuestionInForm(q.id, "correctAnswer", e.target.value)}
                               placeholder="Doğru cevabı yazın..."
-                              className="bg-slate-950 border border-slate-700 rounded-xl py-2 px-3 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-500 w-full font-semibold"
+                              className="bg-slate-950 border border-slate-700 rounded-xl py-2 px-3 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 w-full font-semibold"
                               required
                             />
                           ) : (
                             <select
                               value={q.correctAnswer}
                               onChange={(e) => handleUpdateQuestionInForm(q.id, "correctAnswer", e.target.value)}
-                              className="bg-slate-950 border border-slate-700 rounded-xl py-2 px-3 text-xs text-white focus:outline-none focus:border-cyan-500 w-full font-semibold"
+                              className="bg-slate-950 border border-slate-700 rounded-xl py-2 px-3 text-xs text-white focus:outline-none focus:border-emerald-500 w-full font-semibold"
                               required
                             >
                               {q.options.map((opt, oIdx) => (
@@ -1170,23 +1101,25 @@ export default function TeacherExamsPage() {
                           <label className="text-[9px] font-bold text-slate-300 uppercase tracking-wider">Çözüm Açıklaması (Sınav Sonrası Analiz)</label>
                           <input
                             type="text"
-                            value={q.solution}
+                            value={q.solution || ""}
                             onChange={(e) => handleUpdateQuestionInForm(q.id, "solution", e.target.value)}
                             placeholder="Sınavdan sonra öğrencinin göreceği detaylı çözüm adımları..."
-                            className="bg-slate-950 border border-slate-700 rounded-xl py-2 px-3 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-cyan-500 w-full font-semibold"
+                            className="bg-slate-950 border border-slate-700 rounded-xl py-2 px-3 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 w-full font-semibold"
                             required
                           />
                         </div>
                       </div>
 
                     </div>
-                  ) ) }
+                  ))}
                 </div>
               </div>
             </div>
+
           </div>
         </div>
       )}
+
     </main>
   );
 }

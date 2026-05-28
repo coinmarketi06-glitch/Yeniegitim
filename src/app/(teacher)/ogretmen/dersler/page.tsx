@@ -35,7 +35,7 @@ export default function CoursesPage() {
     
     const [matRes, quizRes] = await Promise.all([
       supabase.from('materials').select('*, classes(name)').order('created_at', { ascending: false }),
-      supabase.from('quizzes').select('*, questions(count)').order('created_at', { ascending: false })
+      supabase.from('quizzes').select('*').order('created_at', { ascending: false })
     ]);
     
     if (matRes.data) {
@@ -54,7 +54,7 @@ export default function CoursesPage() {
       const formattedQuizzes = quizRes.data.map((q: any) => ({
         id: q.id,
         title: q.title,
-        questions: q.questions?.[0]?.count || 0,
+        questions: Array.isArray(q.questions) ? q.questions.length : 0,
         timeLimit: "Süresiz",
         assignedTo: q.topic,
         completion: 0,

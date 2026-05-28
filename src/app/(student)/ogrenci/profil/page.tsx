@@ -35,7 +35,7 @@ export default function StudentProfilePage() {
 
   // Profile Form States
   const [profileName, setProfileName] = useState("");
-  const [school, setSchool] = useState("Fetih Anadolu Lisesi");
+  const [school, setSchool] = useState("KapasiteMax Anadolu Lisesi");
   const [grade, setGrade] = useState("");
   const [bio, setBio] = useState("YKS 2026 sınavına hazırlanıyorum. Hedefim Bilgisayar Mühendisliği!");
   const [targetPuan, setTargetPuan] = useState("485");

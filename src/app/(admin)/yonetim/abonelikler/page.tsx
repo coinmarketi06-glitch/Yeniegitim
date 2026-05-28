@@ -1,3 +1,6 @@
+
+
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -17,8 +20,10 @@ import {
   X,
   CreditCard,
   Zap,
-  BookOpen
+  BookOpen,
+  Trash2
 } from "lucide-react";
+
 import { createClient } from "@/utils/supabase/client";
 
 interface Plan {
@@ -145,19 +150,76 @@ export default function AboneliklerPage() {
           .order("created_at", { ascending: true });
 
         if (data && data.length > 0) {
-          const mapped = data.map((d: any) => ({
-            id: d.id,
-            name: d.name,
-            price: Number(d.price),
-            period: d.period,
-            status: d.status,
-            subscribers: d.subscribers || 0,
-            description: d.description || "",
-            features: d.features || [],
-            entitlements: d.entitlements || [],
-            allowed_grades: d.allowed_grades || []
-          }));
+          const normalizeGradesArray = (grades: string[]) => {
+            if (!grades) return [];
+            const map: Record<string, string> = {
+              "1. Sınıf": "İlkokul 1. Sınıf",
+              "2. Sınıf": "İlkokul 2. Sınıf",
+              "3. Sınıf": "İlkokul 3. Sınıf",
+              "4. Sınıf": "İlkokul 4. Sınıf",
+              "5. Sınıf": "Ortaokul 5. Sınıf",
+              "6. Sınıf": "Ortaokul 6. Sınıf",
+              "7. Sınıf": "Ortaokul 7. Sınıf",
+              "8. Sınıf": "Ortaokul 8. Sınıf"
+            };
+            return Array.from(new Set(grades.map(g => map[g] || g)));
+          };
+
+          const mapped = data.map((d: any) => {
+            const normalizedGrades = normalizeGradesArray(d.allowed_grades || []);
+            const hasChanged = JSON.stringify(normalizedGrades.sort()) !== JSON.stringify((d.allowed_grades || []).sort());
+            if (hasChanged) {
+              supabase
+                .from("subscription_plans")
+                .update({ allowed_grades: normalizedGrades })
+                .eq("id", d.id)
+                .then(({ error }) => {
+                  if (error) console.error("Error updating allowed_grades:", error);
+                });
+            }
+
+            return {
+              id: d.id,
+              name: d.name,
+              price: Number(d.price),
+              period: d.period,
+              status: d.status,
+              subscribers: d.subscribers || 0,
+              description: d.description || "",
+              features: d.features || [],
+              entitlements: d.entitlements || [],
+              allowed_grades: normalizedGrades
+            };
+          });
           setPlans(mapped);
+          if (mapped.length > 0) {
+            setAssignedPlanId(mapped[0].id);
+          }
+
+          // Öğrenci profillerindeki eski sınıf tanımlarını da arka planda güncelle
+          const normalizeProfiles = async () => {
+            const map: Record<string, string> = {
+              "1. Sınıf": "İlkokul 1. Sınıf",
+              "2. Sınıf": "İlkokul 2. Sınıf",
+              "3. Sınıf": "İlkokul 3. Sınıf",
+              "4. Sınıf": "İlkokul 4. Sınıf",
+              "5. Sınıf": "Ortaokul 5. Sınıf",
+              "6. Sınıf": "Ortaokul 6. Sınıf",
+              "7. Sınıf": "Ortaokul 7. Sınıf",
+              "8. Sınıf": "Ortaokul 8. Sınıf"
+            };
+            try {
+              for (const [oldGrade, newGrade] of Object.entries(map)) {
+                await supabase
+                  .from("profiles")
+                  .update({ grade: newGrade })
+                  .eq("grade", oldGrade);
+              }
+            } catch (err) {
+              console.error("Profiles normalization error:", err);
+            }
+          };
+          normalizeProfiles();
 
           // Havuzu dinamik sınıflarla doldur
           const allGrades = new Set<string>([
@@ -174,6 +236,9 @@ export default function AboneliklerPage() {
           setGradePool(Array.from(allGrades));
         } else {
           setPlans(DEFAULT_PLANS);
+          if (DEFAULT_PLANS.length > 0) {
+            setAssignedPlanId(DEFAULT_PLANS[0].id);
+          }
           // Try to seed the plans to the db
           try {
             await supabase.from("subscription_plans").insert(
@@ -203,6 +268,47 @@ export default function AboneliklerPage() {
     }
     loadPlans();
   }, [supabase]);
+
+  const handleDeletePlan = async (id: string, name: string) => {
+    if (!confirm(`"${name}" paketini silmek istediğinize emin misiniz?`)) return;
+
+    // Optimistic UI Update
+    setPlans(prev => prev.filter(p => p.id !== id));
+    showToast(`"${name}" paketi silindi.`, "success");
+
+    try {
+      const { error } = await supabase
+        .from("subscription_plans")
+        .delete()
+        .eq("id", id);
+
+      if (error) {
+        showToast(`Silme Hatası: ${error.message} (Yönetici yetkisi gerekiyor)`, "info");
+        console.error("Error deleting plan:", error);
+        // Reload plans from DB to sync UI if delete failed
+        const { data } = await supabase
+          .from("subscription_plans")
+          .select("*")
+          .order("created_at", { ascending: true });
+        if (data) {
+          setPlans(data.map((d: any) => ({
+            id: d.id,
+            name: d.name,
+            price: Number(d.price),
+            period: d.period,
+            status: d.status,
+            subscribers: d.subscribers || 0,
+            description: d.description || "",
+            features: d.features || [],
+            entitlements: d.entitlements || [],
+            allowed_grades: d.allowed_grades || []
+          })));
+        }
+      }
+    } catch (err) {
+      console.error("Error deleting plan:", err);
+    }
+  };
 
   const handleToggleStatus = async (id: string, name: string) => {
     const target = plans.find(p => p.id === id);
@@ -369,21 +475,38 @@ export default function AboneliklerPage() {
     }
     
     const targetPlan = plans.find(p => p.id === assignedPlanId);
-    showToast(`Manuel Abonelik Atandı: "${studentEmail}" kullanıcısına ${assignDuration} gün süreli "${targetPlan?.name}" tanımlandı.`, "success");
-    
-    // Increment subscribers count for simulation
-    setPlans(prev => prev.map(p => p.id === assignedPlanId ? { ...p, subscribers: p.subscribers + 1 } : p));
-    setIsManualAssignOpen(false);
-    setStudentEmail("");
 
     try {
-      const targetSubscribers = (targetPlan?.subscribers || 0) + 1;
-      await supabase
-        .from("subscription_plans")
-        .update({ subscribers: targetSubscribers })
-        .eq("id", assignedPlanId);
+      const response = await fetch("/api/admin/assign-subscription", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          studentEmail: studentEmail.trim(),
+          planId: assignedPlanId,
+          planName: targetPlan?.name || "Premium Plan",
+          durationDays: Number(assignDuration),
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        showToast(result.error || "Abonelik tanımlanırken bir hata oluştu.", "info");
+        return;
+      }
+
+      // Increment subscribers count in local plans state
+      setPlans(prev => prev.map(p => p.id === assignedPlanId ? { ...p, subscribers: p.subscribers + 1 } : p));
+      
+      showToast(`Manuel Abonelik Atandı: "${studentEmail}" (${result.userProfile?.full_name || "Öğrenci"}) kullanıcısına ${assignDuration} gün süreli "${targetPlan?.name || 'Abonelik'}" tanımlandı.`, "success");
+      setIsManualAssignOpen(false);
+      setStudentEmail("");
+
     } catch (err) {
-      console.error("Error updating subscribers:", err);
+      console.error("Error updating manual subscription:", err);
+      showToast("Abonelik tanımlanırken beklenmeyen bir hata oluştu.", "info");
     }
   };
 
@@ -571,6 +694,7 @@ export default function AboneliklerPage() {
                 <button 
                   onClick={() => handleEditPlan(plan)}
                   className="flex-1 flex items-center justify-center gap-1.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition-colors border border-white/5"
+                  title="Düzenle"
                 >
                   <Edit3 className="w-3.5 h-3.5" /> Düzenle
                 </button>
@@ -581,16 +705,20 @@ export default function AboneliklerPage() {
                       ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20"
                       : "bg-slate-800 text-slate-400 border-white/5 hover:bg-slate-700"
                   }`}
+                  title={plan.status === "active" ? "Durdur" : "Başlat"}
                 >
                   {plan.status === "active" ? (
-                    <>
-                      <ToggleRight className="w-4 h-4" /> Durdur
-                    </>
+                    <ToggleRight className="w-4 h-4" />
                   ) : (
-                    <>
-                      <ToggleLeft className="w-4 h-4" /> Başlat
-                    </>
+                    <ToggleLeft className="w-4 h-4" />
                   )}
+                </button>
+                <button 
+                  onClick={() => handleDeletePlan(plan.id, plan.name)}
+                  className="px-3 py-2.5 bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5"
+                  title="Sil"
+                >
+                  <Trash2 className="w-4 h-4" />
                 </button>
               </div>
             </div>
@@ -599,8 +727,8 @@ export default function AboneliklerPage() {
 
         {/* Modal: Edit or Create Plan */}
         {isModalOpen && (
-          <div className="fixed inset-0 z-50 bg-[#000]/80 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-slate-900 border border-white/10 w-full max-w-lg rounded-3xl p-6 relative shadow-2xl animate-in fade-in zoom-in duration-200">
+          <div className="fixed inset-0 z-50 bg-[#000]/80 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto py-8">
+            <div className="bg-slate-900 border border-white/10 w-full max-w-lg rounded-3xl p-6 relative shadow-2xl animate-in fade-in zoom-in duration-200 my-8">
               <button 
                 onClick={() => setIsModalOpen(false)}
                 className="absolute top-4 right-4 text-slate-400 hover:text-white"

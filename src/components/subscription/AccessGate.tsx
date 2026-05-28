@@ -72,7 +72,7 @@ export function AccessGate({ requiredEntitlement, children }: AccessGateProps) {
 
             <h2 className="text-xl md:text-2xl font-black text-red-500 uppercase tracking-wider mb-3 animate-pulse">PAKETİNİZİN SÜRESİ DOLDU</h2>
             <p className="text-sm text-slate-400 mb-6 max-w-md leading-relaxed">
-              1 yıllık abonelik paketinizin süresi sona ermiştir. Eğitime kesintisiz devam etmek ve fetih yolculuğunuza kaldığınız yerden devam etmek için lütfen paketini yenileyin.
+              1 yıllık abonelik paketinizin süresi sona ermiştir. Eğitime kesintisiz devam etmek ve KapasiteMax yolculuğunuza kaldığınız yerden devam etmek için lütfen paketini yenileyin.
             </p>
 
             <div className="flex flex-col gap-1.5 px-6 py-4 bg-slate-950/60 border border-slate-800/60 rounded-2xl mb-8 w-full max-w-sm text-left">

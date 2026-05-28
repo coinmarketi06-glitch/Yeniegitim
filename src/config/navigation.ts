@@ -98,6 +98,7 @@ export const navigationConfig: NavigationConfig = {
     { href: "/ogretmen/profil", label: "Profilim", iconName: "User" },
     { href: "/ogretmen/kurslar", label: "Kurs Yönetimi", iconName: "BookOpen" },
     { href: "/ogretmen/canli-dersler", label: "Canlı Dersler", iconName: "Activity" },
+    { href: "/ogretmen/bil-ve-fethet", label: "Bil ve Fethet", iconName: "Map", badge: "Oyun" },
     { href: "/ogretmen/sinavlar", label: "Sınavlar", iconName: "FileText" },
     { href: "/ogretmen/quizler", label: "Quizler", iconName: "HelpCircle" },
     { href: "/ogretmen/soru-bankasi", label: "Soru Bankası", iconName: "SearchCode" },
@@ -124,6 +125,7 @@ export const navigationConfig: NavigationConfig = {
       { href: "/ogrenci/ayarlar", label: "Ayarlar", iconName: "Settings" }
     ],
     gaming: [
+      { href: "/ogrenci/bil-ve-fethet", label: "Bil ve Fethet", iconName: "Swords" },
       { href: "/ogrenci/karakterler", label: "Kahramanlar", iconName: "Shield" },
       { href: "/ogrenci/ligler", label: "Ligler", iconName: "Trophy" },
       { href: "/ogrenci/rehberlik", label: "Rehberlik", iconName: "Users" }

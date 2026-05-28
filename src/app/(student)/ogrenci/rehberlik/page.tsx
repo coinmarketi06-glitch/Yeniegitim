@@ -127,6 +127,7 @@ export default function MentorshipPage() {
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [bookingStatus, setBookingStatus] = useState<"idle" | "success" | "loading" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
   
   // Student info & analytics states
   const [profileData, setProfileData] = useState<any>(null);
@@ -153,6 +154,10 @@ export default function MentorshipPage() {
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatMessages, isThinking]);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Fetch Student data on mount
   useEffect(() => {
@@ -425,7 +430,7 @@ export default function MentorshipPage() {
       let aiResponseText = "";
       
       if (lowerText.includes("stres") || lowerText.includes("heyecan") || lowerText.includes("korku")) {
-        aiResponseText = `Sınav stresi ve heyecan tamamen doğal bir durumdur kahraman! Bilinir evreninde unutma ki stres, gücünü odaklamak için bir enerjidir. 🧘‍♂️\n\nSana tavsiyem:\n1. **Pomodoro ve Derin Nefes:** Her 45 dakikalık çalışmanın ardından 10 dakika derin nefes egzersizi yap.\n2. **Kalkanları Temizle:** Çalışma alanını dikkat dağıtıcı tüm unsurlardan arındır.\n3. **Günü Yaşa:** Sınavın nihai sonucunu değil, sadece bugünkü günlük hedeflerini tamamlamaya odaklan. \n\nSen bu potansiyele sahipsin, kendine inan! ✨`;
+        aiResponseText = `Sınav stresi ve heyecan tamamen doğal bir durumdur kahraman! KapasiteMax evreninde unutma ki stres, gücünü odaklamak için bir enerjidir. 🧘‍♂️\n\nSana tavsiyem:\n1. **Pomodoro ve Derin Nefes:** Her 45 dakikalık çalışmanın ardından 10 dakika derin nefes egzersizi yap.\n2. **Kalkanları Temizle:** Çalışma alanını dikkat dağıtıcı tüm unsurlardan arındır.\n3. **Günü Yaşa:** Sınavın nihai sonucunu değil, sadece bugünkü günlük hedeflerini tamamlamaya odaklan. \n\nSen bu potansiyele sahipsin, kendine inan! ✨`;
       } else if (lowerText.includes("program") || lowerText.includes("plan") || lowerText.includes("pomodoro")) {
         aiResponseText = `Mükemmel bir haftalık program hazırlamak bir strateji işidir! 📅\n\nŞu adımları takip edelim:\n1. **Zayıf Cepheye Öncelik:** Haftalık en zayıf olduğun ders olan **${weakestSubject.name}** dersine programda geniş yer ver.\n2. **Altın Saat:** Günün en enerjik olduğun vaktini en zorlandığın konuya ayır.\n3. **Aktif Tekrar:** Her gün mutlaka 30 sayfa kitap oku veya paragraf sorusu çöz. Bu zihnini dinç tutacaktır! 📚\n\nEğer istersen program hazırlama sürecinde öğretmenlerimizden de birebir mentorluk alabilirsin!`;
       } else if (lowerText.includes("odak") || lowerText.includes("zayıf") || lowerText.includes("başarı") || lowerText.includes("hangi ders")) {
@@ -767,7 +772,7 @@ export default function MentorshipPage() {
                         ))}
                       </div>
                       <span className="text-[10px] text-slate-500 font-semibold px-1">
-                        {msg.timestamp.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}
+                        {mounted ? msg.timestamp.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : ""}
                       </span>
                     </div>
                   </div>

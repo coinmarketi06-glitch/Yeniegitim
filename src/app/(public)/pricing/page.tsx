@@ -69,7 +69,7 @@ export default function PricingPage() {
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/20 group-hover:shadow-cyan-500/40 transition-shadow">
             <Zap className="w-6 h-6 text-white" />
           </div>
-          <span className="text-xl font-black tracking-widest text-white uppercase">Fetih</span>
+          <span className="text-xl font-black tracking-widest text-white uppercase">KapasiteMax</span>
         </Link>
         <Link href="/">
           <Button variant="ghost" className="text-slate-400 hover:text-white">Giriş Yap</Button>
