@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { 
-  BookOpen, Play, CheckCircle, Circle, FileText, ChevronRight, ChevronDown, 
+  BookOpen, Play, CheckCircle, Circle, FileText, ChevronRight, ChevronDown, ChevronLeft, 
   MessageSquare, Send, Sparkles, Star, User, Clock, Settings, Volume2, Maximize, Subtitles, FastForward,
   Lock, AlertCircle, Loader2, Radio, Gamepad2, Award, XCircle, ArrowLeft, RefreshCw, X, Zap, Bookmark
 } from "lucide-react";
