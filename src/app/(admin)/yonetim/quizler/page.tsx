@@ -186,7 +186,8 @@ export default function AdminQuizzesPage() {
     async function fetchParticipants() {
       setLoadingParticipants(true);
       try {
-        const quizId = selectedQuizAnalytics.id;
+        const quizId = selectedQuizAnalytics?.id;
+        if (!quizId) return;
         
         const { data: attempts, error } = await supabase
           .from('quiz_attempts')
