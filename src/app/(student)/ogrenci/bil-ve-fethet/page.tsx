@@ -1355,7 +1355,7 @@ export default function BilVeFethetStudentPage() {
                               <span>{char.progress} / {char.target}</span>
                             </div>
                             <div className="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden">
-                              <div className="bg-rose-500 h-full transition-all" style={{ width: `${(char.progress/char.target)*100}%` }} />
+                              <div className="bg-rose-500 h-full transition-all" style={{ width: `${((char.progress ?? 0) / (char.target ?? 1)) * 100}%` }} />
                             </div>
                           </div>
                         )}
