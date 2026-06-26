@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { TopHeader } from "@/components/layout/TopHeader";
 import { 
   Star, 
@@ -30,13 +30,29 @@ interface Coupon {
 }
 
 export default function KuponlarPage() {
-  const [coupons, setCoupons] = useState<Coupon[]>([
+  const initialCoupons: Coupon[] = [
     { id: "cop-1", code: "FETIH2026", type: "percentage", value: 20, limit: 200, used: 145, expiryDate: "2026-09-01", status: "active" },
     { id: "cop-2", code: "VIPYUZDE50", type: "percentage", value: 50, limit: 50, used: 50, expiryDate: "2026-06-15", status: "exhausted" },
     { id: "cop-3", code: "BEYUZTL", type: "flat", value: 500, limit: 100, used: 12, expiryDate: "2026-12-31", status: "active" },
     { id: "cop-4", code: "BAHAR30", type: "percentage", value: 30, limit: 150, used: 45, expiryDate: "2026-04-30", status: "expired" },
     { id: "cop-5", code: "HOSGELDIN150", type: "flat", value: 150, limit: 500, used: 310, expiryDate: "2026-10-10", status: "active" }
-  ]);
+  ];
+
+  const [coupons, setCoupons] = useState<Coupon[]>([]);
+
+  useEffect(() => {
+    const savedCoupons = localStorage.getItem("dyn_coupons");
+    if (savedCoupons) {
+      try {
+        setCoupons(JSON.parse(savedCoupons));
+      } catch (e) {
+        setCoupons(initialCoupons);
+      }
+    } else {
+      setCoupons(initialCoupons);
+      localStorage.setItem("dyn_coupons", JSON.stringify(initialCoupons));
+    }
+  }, []);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "info" } | null>(null);
@@ -54,18 +70,26 @@ export default function KuponlarPage() {
   };
 
   const handleToggleStatus = (id: string, codeStr: string) => {
-    setCoupons(prev => prev.map(c => {
-      if (c.id === id) {
-        let nextStatus: "active" | "disabled" = c.status === "disabled" ? "active" : "disabled";
-        showToast(`Kupon durumu güncellendi: ${codeStr} artık ${nextStatus === "active" ? "Aktif" : "Pasif"}.`, "info");
-        return { ...c, status: nextStatus };
-      }
-      return c;
-    }));
+    setCoupons(prev => {
+      const updated = prev.map(c => {
+        if (c.id === id) {
+          let nextStatus: "active" | "disabled" = c.status === "disabled" ? "active" : "disabled";
+          showToast(`Kupon durumu güncellendi: ${codeStr} artık ${nextStatus === "active" ? "Aktif" : "Pasif"}.`, "info");
+          return { ...c, status: nextStatus };
+        }
+        return c;
+      });
+      localStorage.setItem("dyn_coupons", JSON.stringify(updated));
+      return updated;
+    });
   };
 
   const handleDelete = (id: string, codeStr: string) => {
-    setCoupons(prev => prev.filter(c => c.id !== id));
+    setCoupons(prev => {
+      const updated = prev.filter(c => c.id !== id);
+      localStorage.setItem("dyn_coupons", JSON.stringify(updated));
+      return updated;
+    });
     showToast(`"${codeStr}" kuponu sistemden tamamen kaldırıldı.`, "success");
   };
 
@@ -89,7 +113,11 @@ export default function KuponlarPage() {
       status: "active"
     };
 
-    setCoupons(prev => [newCoupon, ...prev]);
+    setCoupons(prev => {
+      const updated = [newCoupon, ...prev];
+      localStorage.setItem("dyn_coupons", JSON.stringify(updated));
+      return updated;
+    });
     showToast(`Yeni kupon kodu "${cleanCode}" başarıyla oluşturuldu!`, "success");
     setIsModalOpen(false);
 

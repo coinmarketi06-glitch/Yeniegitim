@@ -148,6 +148,14 @@ export default function LiveLessonsPage() {
 
         if (teachersData) setTeachers(teachersData);
 
+        // Check for cached local live lessons first
+        const savedLessons = localStorage.getItem("dyn_live_lessons");
+        if (savedLessons) {
+          setLessons(JSON.parse(savedLessons));
+          setLoading(false);
+          return;
+        }
+
         // Fetch real live lessons from events table where type = 'meeting'
         // Secure select queries * automatically so if new columns are not present, it safely returns whatever exists
         const { data: realData } = await supabase
@@ -206,7 +214,9 @@ export default function LiveLessonsPage() {
         });
 
         const uniqueMocks = mockLessons.filter(ml => !realMapped.some(rm => rm.title === ml.title));
-        setLessons([...realMapped, ...uniqueMocks]);
+        const finalLessons = [...realMapped, ...uniqueMocks];
+        setLessons(finalLessons);
+        localStorage.setItem("dyn_live_lessons", JSON.stringify(finalLessons));
       } catch (err) {
         console.error(err);
       } finally {
@@ -325,7 +335,11 @@ export default function LiveLessonsPage() {
       console.warn("DB insert event error, falling back to local state:", err);
     }
 
-    setLessons(prev => [newL, ...prev]);
+    setLessons(prev => {
+      const updated = [newL, ...prev];
+      localStorage.setItem("dyn_live_lessons", JSON.stringify(updated));
+      return updated;
+    });
     setShowCreateModal(false);
     setNewTitle("");
     setSuccessMsg("Canlı ders başarıyla planlandı, eğitmeni atandı.");
@@ -337,12 +351,16 @@ export default function LiveLessonsPage() {
     e.preventDefault();
     if (!replayLessonId || !replayVideoUrl) return;
 
-    setLessons(prev => prev.map(l => {
-      if (l.id === replayLessonId) {
-        return { ...l, replay_video: replayVideoUrl, status: "completed" };
-      }
-      return l;
-    }));
+    setLessons(prev => {
+      const updated = prev.map(l => {
+        if (l.id === replayLessonId) {
+          return { ...l, replay_video: replayVideoUrl, status: "completed" };
+        }
+        return l;
+      });
+      localStorage.setItem("dyn_live_lessons", JSON.stringify(updated));
+      return updated;
+    });
 
     // Update in DB
     if (!replayLessonId.startsWith("l-")) {
@@ -369,7 +387,11 @@ export default function LiveLessonsPage() {
 
   // Status Toggle
   const handleToggleStatus = async (id: string, nextStatus: "active" | "completed" | "scheduled") => {
-    setLessons(prev => prev.map(l => l.id === id ? { ...l, status: nextStatus } : l));
+    setLessons(prev => {
+      const updated = prev.map(l => l.id === id ? { ...l, status: nextStatus } : l);
+      localStorage.setItem("dyn_live_lessons", JSON.stringify(updated));
+      return updated;
+    });
 
     // Update in DB
     if (!id.startsWith("l-")) {
@@ -402,7 +424,11 @@ export default function LiveLessonsPage() {
   const confirmDelete = async () => {
     if (!deletingLessonId) return;
     const id = deletingLessonId;
-    setLessons(prev => prev.filter(l => l.id !== id));
+    setLessons(prev => {
+      const updated = prev.filter(l => l.id !== id);
+      localStorage.setItem("dyn_live_lessons", JSON.stringify(updated));
+      return updated;
+    });
 
     // Delete in DB
     if (!id.startsWith("l-")) {

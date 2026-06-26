@@ -9,6 +9,7 @@ import {
   FileText, ShieldCheck, Gamepad2
 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
+import { sanitizeHtml, verifyFileSignature } from "@/utils/sanitize";
 
 export default function CoursesPage() {
   // Helper for color coding item elements based on their type to prevent confusion
@@ -3077,7 +3078,7 @@ export default function CoursesPage() {
                           <span className="text-[8px] font-black text-indigo-400 uppercase tracking-wider">Canlı Önizleme (Öğrenci Ekranı)</span>
                           <div 
                             className="text-xs text-white leading-relaxed font-semibold min-h-[30px]" 
-                            dangerouslySetInnerHTML={{ __html: q.content || '<span class="text-slate-500 italic">Soru içeriği yazılmadı...</span>' }} 
+                            dangerouslySetInnerHTML={{ __html: sanitizeHtml(q.content || '<span class="text-slate-500 italic">Soru içeriği yazılmadı...</span>') }} 
                           />
                           {q.qImageUrl && (
                             <img src={q.qImageUrl} alt="Soru Görseli Önizleme" className="max-h-32 object-contain rounded-lg mt-1.5 border border-white/10 bg-slate-900/50 p-1 w-max" />
@@ -3130,9 +3131,30 @@ export default function CoursesPage() {
                               <input
                                 type="file"
                                 accept="image/*"
-                                onChange={(e) => {
+                                onChange={async (e) => {
                                   const file = e.target.files?.[0];
                                   if (file) {
+                                    const allowedExtensions = ["jpg", "jpeg", "png", "webp", "gif"];
+                                    const fileExtension = file.name.split(".").pop()?.toLowerCase() || "";
+                                    const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+                                    if (
+                                      !allowedExtensions.includes(fileExtension) ||
+                                      !allowedMimeTypes.includes(file.type) ||
+                                      file.type.includes("svg") ||
+                                      fileExtension === "svg"
+                                    ) {
+                                      alert("Geçersiz dosya formatı. Sadece JPG, JPEG, PNG, WEBP ve GIF formatındaki görseller yüklenebilir (SVG kabul edilmez).");
+                                      return;
+                                    }
+
+                                    // Magic bytes verification
+                                    const isSignatureValid = await verifyFileSignature(file);
+                                    if (!isSignatureValid) {
+                                      alert("Güvenlik Engeli: Dosya içeriği (magic bytes) geçerli bir görsel formatı ile eşleşmiyor!");
+                                      return;
+                                    }
+
                                     const reader = new FileReader();
                                     reader.onloadend = () => {
                                       handleUpdateQuestionInForm(q.id, "qImageUrl", reader.result as string);
@@ -3187,9 +3209,28 @@ export default function CoursesPage() {
                                         <input
                                           type="file"
                                           accept="image/*"
-                                          onChange={(e) => {
+                                          onChange={async (e) => {
                                             const file = e.target.files?.[0];
                                             if (file) {
+                                              const isSignatureValid = await verifyFileSignature(file);
+                                              if (!isSignatureValid) {
+                                                alert("Güvenlik Engeli: Dosya içeriği (magic bytes) geçerli bir görsel formatı ile eşleşmiyor!");
+                                                return;
+                                              }
+                                              const allowedExtensions = ["jpg", "jpeg", "png", "webp", "gif"];
+                                              const fileExtension = file.name.split(".").pop()?.toLowerCase() || "";
+                                              const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+                                              if (
+                                                !allowedExtensions.includes(fileExtension) ||
+                                                !allowedMimeTypes.includes(file.type) ||
+                                                file.type.includes("svg") ||
+                                                fileExtension === "svg"
+                                              ) {
+                                                alert("Geçersiz dosya formatı. Sadece JPG, JPEG, PNG, WEBP ve GIF formatındaki görseller yüklenebilir (SVG kabul edilmez).");
+                                                return;
+                                              }
+
                                               const reader = new FileReader();
                                               reader.onloadend = () => {
                                                 const nextImgs = [...optImgs];
@@ -3481,14 +3522,14 @@ export default function CoursesPage() {
                         srcDoc={previewItem.code} 
                         title={previewItem.title} 
                         className="w-full h-full border-none min-h-[320px] bg-transparent"
-                        sandbox="allow-scripts allow-same-origin"
+                        sandbox="allow-scripts"
                       />
                     ) : (
                       <iframe 
                         src={previewItem.gameUrl || "https://quick-math-challenge.vercel.app"} 
                         title={previewItem.title} 
                         className="w-full h-full border-none min-h-[320px] bg-transparent"
-                        sandbox="allow-scripts allow-same-origin"
+                        sandbox="allow-scripts"
                       />
                     )
                   ) : (

@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Bell, Check, Trash2, Zap, Info, ShieldAlert, GraduationCap, CreditCard, MessageSquare } from "lucide-react";
 import { useNotifications } from "../hooks/useNotifications";
+import { sanitizeUrl } from "@/utils/sanitize";
 
 // Supabase row structure
 interface NotificationRow {
@@ -102,7 +103,8 @@ export function NotificationCenter({ userId }: { userId?: string }) {
                     key={notif.id} 
                     onClick={() => {
                       if (!notif.read) markAsRead(notif.id);
-                      if (notif.link) window.location.href = notif.link;
+                      const safeLink = sanitizeUrl(notif.link);
+                      if (safeLink) window.location.href = safeLink;
                     }}
                     className={`flex items-start gap-3 p-4 transition-colors cursor-pointer hover:bg-slate-800/40 ${!notif.read ? 'bg-slate-800/20' : ''}`}
                   >
@@ -156,12 +158,7 @@ export function NotificationCenter({ userId }: { userId?: string }) {
         </div>
       )}
       
-      <style dangerouslySetInnerHTML={{__html: `
-        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #475569; }
-      `}} />
+
     </div>
   );
 }

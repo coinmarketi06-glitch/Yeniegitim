@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/Card";
 import { TopHeader } from "@/components/layout/TopHeader";
 import { useProgressionStore } from "@/features/progression";
 import { createClient } from "@/utils/supabase/client";
+import { sanitizeHtml } from "@/utils/sanitize";
 
 const MOCK_QUESTIONS = [
   {
@@ -575,7 +576,7 @@ export default function StudentExamsPage() {
                   {/* Question Content */}
                   <div className="flex-1 mb-8">
                     <span className="text-xs font-bold text-slate-500 uppercase tracking-widest font-mono">Soru {currentIdx + 1} / {activeQuestions.length}</span>
-                    <h2 className="text-lg md:text-xl font-bold text-white mt-4 leading-relaxed" dangerouslySetInnerHTML={{ __html: activeQuestions[currentIdx].content }} />
+                    <h2 className="text-lg md:text-xl font-bold text-white mt-4 leading-relaxed" dangerouslySetInnerHTML={{ __html: sanitizeHtml(activeQuestions[currentIdx].content) }} />
                     {activeQuestions[currentIdx].qImageUrl && (
                       <img src={activeQuestions[currentIdx].qImageUrl} alt="Soru Görseli" className="max-h-64 object-contain rounded-2xl border border-white/10 mt-4 shadow-2xl bg-slate-950/40 p-2" />
                     )}
@@ -774,7 +775,7 @@ export default function StudentExamsPage() {
                       <div className="flex justify-between items-start gap-4 mb-4">
                         <div>
                           <span className="text-[10px] font-black text-indigo-400 uppercase tracking-widest block mb-1">SORU {idx + 1} - {q.subject}</span>
-                          <h4 className="font-bold text-white text-base md:text-lg leading-relaxed" dangerouslySetInnerHTML={{ __html: q.content }} />
+                          <h4 className="font-bold text-white text-base md:text-lg leading-relaxed" dangerouslySetInnerHTML={{ __html: sanitizeHtml(q.content) }} />
                           {q.qImageUrl && (
                             <img src={q.qImageUrl} alt="Soru Görseli" className="max-h-48 object-contain rounded-xl border border-white/10 mt-3 shadow-lg bg-slate-950/40 p-2" />
                           )}

@@ -66,6 +66,15 @@ export default function ParentsPage() {
     async function loadParentsData() {
       setLoading(true);
       try {
+        // Hydration safe check
+        const savedParents = localStorage.getItem("dyn_parents");
+        if (savedParents) {
+          setParents(JSON.parse(savedParents));
+          setStudentsList(mockStudentsLookup);
+          setLoading(false);
+          return;
+        }
+
         const { data: parentProfiles } = await supabase
           .from('profiles')
           .select('*')
@@ -81,7 +90,9 @@ export default function ParentsPage() {
 
         // Blend with mocks
         const uniqueMocks = mockParents.filter(mp => !realMapped.some(rm => rm.email === mp.email));
-        setParents([...realMapped, ...uniqueMocks]);
+        const finalParents = [...realMapped, ...uniqueMocks];
+        setParents(finalParents);
+        localStorage.setItem("dyn_parents", JSON.stringify(finalParents));
         setStudentsList(mockStudentsLookup);
       } catch (err) {
         console.error(err);
@@ -105,7 +116,11 @@ export default function ParentsPage() {
       students: []
     };
 
-    setParents(prev => [newVeli, ...prev]);
+    setParents(prev => {
+      const updated = [newVeli, ...prev];
+      localStorage.setItem("dyn_parents", JSON.stringify(updated));
+      return updated;
+    });
     setShowCreateModal(false);
     setNewParentName("");
     setNewParentEmail("");
@@ -127,17 +142,21 @@ export default function ParentsPage() {
       return;
     }
 
-    setParents(prev => prev.map(p => {
-      if (p.id === showLinkModal.id) {
-        // avoid duplicate
-        if (p.students.some((s: any) => s.email === selectedStudentEmail)) return p;
-        return {
-          ...p,
-          students: [...p.students, { id: matched.id, name: matched.name, email: matched.email, relation: "Ebeveyn" }]
-        };
-      }
-      return p;
-    }));
+    setParents(prev => {
+      const updated = prev.map(p => {
+        if (p.id === showLinkModal.id) {
+          // avoid duplicate
+          if (p.students.some((s: any) => s.email === selectedStudentEmail)) return p;
+          return {
+            ...p,
+            students: [...p.students, { id: matched.id, name: matched.name, email: matched.email, relation: "Ebeveyn" }]
+          };
+        }
+        return p;
+      });
+      localStorage.setItem("dyn_parents", JSON.stringify(updated));
+      return updated;
+    });
 
     setShowLinkModal(null);
     setSelectedStudentEmail("");
@@ -148,15 +167,19 @@ export default function ParentsPage() {
   // Veli bağlantısını kaldırma
   const handleUnlinkStudent = (parentId: string, studentId: string) => {
     if (!confirm("Bu öğrenci-veli bağlantısını kaldırmak istediğinizden emin misiniz?")) return;
-    setParents(prev => prev.map(p => {
-      if (p.id === parentId) {
-        return {
-          ...p,
-          students: p.students.filter((s: any) => s.id !== studentId)
-        };
-      }
-      return p;
-    }));
+    setParents(prev => {
+      const updated = prev.map(p => {
+        if (p.id === parentId) {
+          return {
+            ...p,
+            students: p.students.filter((s: any) => s.id !== studentId)
+          };
+        }
+        return p;
+      });
+      localStorage.setItem("dyn_parents", JSON.stringify(updated));
+      return updated;
+    });
     setSuccessMsg("Öğrenci bağlantısı kaldırıldı.");
     setTimeout(() => setSuccessMsg(""), 3000);
   };
@@ -164,7 +187,11 @@ export default function ParentsPage() {
   // Veli silme
   const handleDeleteParent = (id: string) => {
     if (!confirm("Bu veli hesabını tamamen kaldırmak istiyor musunuz?")) return;
-    setParents(prev => prev.filter(p => p.id !== id));
+    setParents(prev => {
+      const updated = prev.filter(p => p.id !== id);
+      localStorage.setItem("dyn_parents", JSON.stringify(updated));
+      return updated;
+    });
     setSuccessMsg("Veli hesabı başarıyla kaldırıldı.");
     setTimeout(() => setSuccessMsg(""), 3000);
   };

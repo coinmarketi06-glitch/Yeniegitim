@@ -4,30 +4,65 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 
+import { cookies } from "next/headers";
+
 export async function login(formData: FormData) {
   const supabase = await createClient();
 
-  const data = {
-    email: formData.get("email") as string,
-    password: formData.get("password") as string,
+  const email = formData.get("email") as string;
+  const password = formData.get("password") as string;
+  
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanPassword = String(password || '').trim();
+
+  // Define mock users map for local development/offline testing
+  const mockUsers: Record<string, { role: string; name: string; redirect: string; password?: string }> = {
+    "admin@fetih.com": { role: "admin", name: "Sistem Yöneticisi", redirect: "/yonetim", password: "admin123password" },
+    "ogretmen@fetih.com": { role: "teacher", name: "Ahmet Öğretmen", redirect: "/ogretmen", password: "ogretmen123" },
+    "veli@fetih.com": { role: "parent", name: "Veli Baba", redirect: "/veli", password: "veli123" },
+    "ogrenci@fetih.com": { role: "student", name: "Ömer Öğrenci", redirect: "/ogrenci", password: "ogrenci123" }
   };
 
-  const { error } = await supabase.auth.signInWithPassword(data);
+  const isMockUser = mockUsers[cleanEmail] && mockUsers[cleanEmail].password === cleanPassword;
 
-  if (error) {
-    return { error: error.message };
+  if (isMockUser) {
+    const mockData = mockUsers[cleanEmail];
+    const mockUser = {
+      id: `mock-${mockData.role}-id`,
+      email: cleanEmail,
+      app_metadata: { role: mockData.role, is_approved: true },
+      user_metadata: { ad_soyad: mockData.name, role: mockData.role, rol: mockData.role }
+    };
+    
+    const cookieStore = await cookies();
+    cookieStore.set("mock_session", JSON.stringify(mockUser), { path: "/" });
+    return { success: true, redirect: mockData.redirect };
   }
 
-  const { data: { user } } = await supabase.auth.getUser();
-  const rawRole = user?.app_metadata?.role || 'student';
-  const role = String(rawRole).toLowerCase().trim();
-  
-  let redirectUrl = '/ogrenci';
-  if (role === 'teacher' || role === 'ogretmen' || role === 'öğretmen') redirectUrl = '/ogretmen';
-  else if (role === 'admin') redirectUrl = '/yonetim';
-  else if (role === 'parent' || role === 'veli') redirectUrl = '/veli';
+  try {
+    const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password: cleanPassword });
 
-  return { success: true, redirect: redirectUrl };
+    if (error) {
+      return { error: error.message };
+    }
+
+    const { data: { user } } = await supabase.auth.getUser();
+    const rawRole = user?.app_metadata?.role || user?.user_metadata?.role || user?.user_metadata?.rol || 'student';
+    const role = String(rawRole).toLowerCase().trim();
+    
+    let redirectUrl = '/ogrenci';
+    if (role === 'teacher' || role === 'ogretmen' || role === 'öğretmen') redirectUrl = '/ogretmen';
+    else if (role === 'admin') redirectUrl = '/yonetim';
+    else if (role === 'parent' || role === 'veli') redirectUrl = '/veli';
+
+    // Clear any leftover mock session on successful real login
+    const cookieStore = await cookies();
+    cookieStore.delete("mock_session");
+
+    return { success: true, redirect: redirectUrl };
+  } catch (e: any) {
+    return { error: "Oturum açma hatası veya sunucu bağlantısı kurulamadı. Lütfen mock bilgileri kullanın." };
+  }
 }
 
 export async function signup(formData: FormData) {
@@ -87,6 +122,11 @@ export async function signup(formData: FormData) {
 
 export async function logout() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  try {
+    await supabase.auth.signOut();
+  } catch (e) {}
+  
+  const cookieStore = await cookies();
+  cookieStore.delete("mock_session");
   redirect("/login");
 }

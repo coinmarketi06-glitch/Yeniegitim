@@ -7,6 +7,7 @@ import {
   Save, Loader2, CheckCircle2, AlertCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { verifyFileSignature } from "@/utils/sanitize";
 
 // Custom Youtube SVG component since Youtube is missing or has a naming mismatch in this project's version of lucide-react
 const Youtube = ({ className, ...props }: React.ComponentProps<"svg">) => (
@@ -125,9 +126,31 @@ export default function TeacherProfilePage() {
     setExpertise(expertise.filter(t => t !== tagToRemove));
   };
 
-  const handlePhotoUploadSimulate = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUploadSimulate = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      // Güvenlik Kontrolü: Yalnızca güvenli raster görsel formatlarına izin verilir (SVG, HTML vb. engellenir)
+      const allowedExtensions = ["jpg", "jpeg", "png", "webp", "gif"];
+      const fileExtension = file.name.split(".").pop()?.toLowerCase() || "";
+      const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+      if (
+        !allowedExtensions.includes(fileExtension) ||
+        !allowedMimeTypes.includes(file.type) ||
+        file.type.includes("svg") ||
+        fileExtension === "svg"
+      ) {
+        alert("Geçersiz dosya formatı. Sadece JPG, JPEG, PNG, WEBP ve GIF formatındaki görseller yüklenebilir (SVG kabul edilmez).");
+        return;
+      }
+
+      // Güvenlik Kontrolü 2: Magic Bytes (Dosya İmzası) Doğrulaması
+      const isSignatureValid = await verifyFileSignature(file);
+      if (!isSignatureValid) {
+        alert("Güvenlik Engeli: Dosya içeriği (magic bytes) geçerli bir görsel formatı ile eşleşmiyor!");
+        return;
+      }
+
       setUploadingPhoto(true);
       const reader = new FileReader();
       reader.onloadend = () => {

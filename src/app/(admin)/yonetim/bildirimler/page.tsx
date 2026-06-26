@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { TopHeader } from "@/components/layout/TopHeader";
 import { 
   Send, 
@@ -32,22 +32,69 @@ interface NotificationLog {
 
 export default function BildirimlerPage() {
   const { user } = useAuth();
-  const [logs, setLogs] = useState<NotificationLog[]>([
-    { id: "not-1", title: "Yeni TYT Denemesi Yayında!", content: "Türkiye geneli TYT Pro deneme sınavına hemen katılın, seviyenizi görün.", channel: "system", segment: "TYT Öğrencileri", sentAt: "Bugün, 14:20", status: "delivered", recipientsCount: 1420 },
-    { id: "not-2", title: "VIP Koçluk Paketlerinde İndirim", content: "Kişiye özel koçluk paketlerinde geçerli %20 indirimi kaçırma.", channel: "email", segment: "Aktif Olmayan Kullanıcılar", sentAt: "Dün, 11:05", status: "delivered", recipientsCount: 850 },
-    { id: "not-3", title: "Canlı Yayın Başlamak Üzere!", content: "Matematik Fonksiyonlar kampı 10 dakika içinde canlı yayında.", channel: "push", segment: "Premium Üyeler", sentAt: "19 Mayıs, 18:00", status: "delivered", recipientsCount: 630 },
-    { id: "not-4", title: "Sistem Bakım Duyurusu", content: "Platformumuz 24 Mayıs 02:00 - 04:00 saatleri arasında bakıma alınacaktır.", channel: "system", segment: "Tüm Kullanıcılar", sentAt: "18 Mayıs, 09:30", status: "delivered", recipientsCount: 3795 }
-  ]);
+  const [logs, setLogs] = useState<NotificationLog[]>([]);
 
   const [toast, setToast] = useState<{ message: string; type: "success" | "info" } | null>(null);
   const [sending, setSending] = useState(false);
+
+  // Load logs from localStorage on mount safely (hydration-safe)
+  useEffect(() => {
+    const savedLogs = localStorage.getItem("dyn_notification_logs");
+    if (savedLogs) {
+      try {
+        setLogs(JSON.parse(savedLogs));
+      } catch (e) {
+        console.error("Error loading notification logs:", e);
+      }
+    }
+  }, []);
 
   // Form states
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [channel, setChannel] = useState<"push" | "email" | "system">("push");
-  const [segment, setSegment] = useState("Premium Üyeler");
+  const [segment, setSegment] = useState("Tüm Kullanıcılar");
   const [selectedRoles, setSelectedRoles] = useState<string[]>(["Öğrenci"]);
+
+  // Dynamic Subscription Plans State for Target Segment Selection
+  const [plans, setPlans] = useState<any[]>([]);
+
+  useEffect(() => {
+    async function loadPlans() {
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase
+          .from("subscription_plans")
+          .select("id, name, subscribers");
+        
+        if (!error && data) {
+          setPlans(data);
+        } else {
+          // Static fallback of active subscription plans/packages
+          setPlans([
+            { id: "plan-1-sinif", name: "1. Sınıf Paket Aboneliği", subscribers: 120 },
+            { id: "plan-2-sinif", name: "2. Sınıf Paket Aboneliği", subscribers: 95 },
+            { id: "plan-3-sinif", name: "3. Sınıf Paket Aboneliği", subscribers: 110 },
+            { id: "plan-8-sinif", name: "8. Sınıf LGS Hazırlık Paketi", subscribers: 280 },
+            { id: "plan-12-sinif", name: "12. Sınıf YKS Hazırlık Paketi", subscribers: 430 },
+            { id: "plan-premium", name: "Premium Süper Paket", subscribers: 150 },
+            { id: "plan-vip", name: "VIP Sınırsız Üyelik", subscribers: 60 }
+          ]);
+        }
+      } catch (e) {
+        setPlans([
+          { id: "plan-1-sinif", name: "1. Sınıf Paket Aboneliği", subscribers: 120 },
+          { id: "plan-2-sinif", name: "2. Sınıf Paket Aboneliği", subscribers: 95 },
+          { id: "plan-3-sinif", name: "3. Sınıf Paket Aboneliği", subscribers: 110 },
+          { id: "plan-8-sinif", name: "8. Sınıf LGS Hazırlık Paketi", subscribers: 280 },
+          { id: "plan-12-sinif", name: "12. Sınıf YKS Hazırlık Paketi", subscribers: 430 },
+          { id: "plan-premium", name: "Premium Süper Paket", subscribers: 150 },
+          { id: "plan-vip", name: "VIP Sınırsız Üyelik", subscribers: 60 }
+        ]);
+      }
+    }
+    loadPlans();
+  }, []);
 
   const showToast = (message: string, type: "success" | "info" = "success") => {
     setToast({ message, type });
@@ -88,10 +135,15 @@ export default function BildirimlerPage() {
 
       let query = supabase.from('profiles').select('id');
       
-      if (segment === "Premium Üyeler") {
+      if (segment === "Tüm Kullanıcılar") {
+        // No subscription plan filter
+      } else if (segment === "Premium Üyeler") {
         query = query.neq('subscription_plan_id', 'free').not('subscription_plan_id', 'is', null);
-      } else if (segment === "VIP Koçluk Öğrencileri") {
-        query = query.eq('subscription_plan_id', 'plan-vip');
+      } else if (segment === "Aktif Olmayan Kullanıcılar") {
+        // Can filter on active profiles or fetch all
+      } else {
+        // Filter dynamically by the chosen subscription plan ID!
+        query = query.eq('subscription_plan_id', segment);
       }
       
       // Map Turkish UI roles to actual English database roles
@@ -134,15 +186,31 @@ export default function BildirimlerPage() {
       }
 
       // If count is 0 because there are no users in DB yet, fallback to a mock count just for UI beauty
+      let segmentDisplayName = segment;
       if (count === 0) {
-        if (segment === "Tüm Kullanıcılar") count = 3795;
-        else if (segment === "TYT Öğrencileri") count = 1420;
-        else if (segment === "Premium Üyeler") count = 630;
-        else if (segment === "Aktif Olmayan Kullanıcılar") count = 850;
-        else if (segment === "VIP Koçluk Öğrencileri") count = 155;
+        if (segment === "Tüm Kullanıcılar") {
+          count = 3795;
+        } else if (segment === "Premium Üyeler") {
+          count = 630;
+        } else if (segment === "Aktif Olmayan Kullanıcılar") {
+          count = 850;
+        } else {
+          const matchedPlan = plans.find(p => p.id === segment);
+          if (matchedPlan) {
+            count = matchedPlan.subscribers || 120;
+            segmentDisplayName = matchedPlan.name;
+          } else {
+            count = 120;
+          }
+        }
+      } else {
+        const matchedPlan = plans.find(p => p.id === segment);
+        if (matchedPlan) {
+          segmentDisplayName = matchedPlan.name;
+        }
       }
 
-      const segmentLabel = `${selectedRoles.join(" + ")} (${segment})`;
+      const segmentLabel = `${selectedRoles.join(" + ")} (${segmentDisplayName})`;
 
       const newLog: NotificationLog = {
         id: `not-${Date.now()}`,
@@ -155,7 +223,11 @@ export default function BildirimlerPage() {
         recipientsCount: count
       };
 
-      setLogs(prev => [newLog, ...prev]);
+      setLogs(prev => {
+        const updated = [newLog, ...prev];
+        localStorage.setItem("dyn_notification_logs", JSON.stringify(updated));
+        return updated;
+      });
       showToast(`"${title}" adlı bildirim ${count} üyeden oluşan "${segmentLabel}" segmentine gönderildi!`, "success");
 
       // Clear form
@@ -176,7 +248,11 @@ export default function BildirimlerPage() {
   };
 
   const handleDeleteLog = (id: string) => {
-    setLogs(prev => prev.filter(l => l.id !== id));
+    setLogs(prev => {
+      const updated = prev.filter(l => l.id !== id);
+      localStorage.setItem("dyn_notification_logs", JSON.stringify(updated));
+      return updated;
+    });
     showToast("Bildirim günlüğü sistemden silindi.", "success");
   };
 
@@ -275,10 +351,19 @@ export default function BildirimlerPage() {
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500"
                 >
                   <option value="Tüm Kullanıcılar">Tüm Kullanıcılar (3.7K)</option>
-                  <option value="Premium Üyeler">Premium Sistem Üyeleri (630)</option>
-                  <option value="TYT Öğrencileri">TYT Hazırlık Öğrencileri (1.4K)</option>
+                  <option value="Premium Üyeler">Premium Üyeler - Tüm Paketler (630)</option>
                   <option value="Aktif Olmayan Kullanıcılar">Son 15 Gün Girmeyenler (850)</option>
-                  <option value="VIP Koçluk Öğrencileri">VIP Özel Danışanlar (155)</option>
+                  
+                  {/* Dynamic Subscription Plan segments loaded from DB */}
+                  {plans.length > 0 && (
+                    <optgroup label="Abonelik Paketleri / Sınıflar" className="bg-slate-950 text-indigo-400 font-bold">
+                      {plans.map((plan) => (
+                        <option key={plan.id} value={plan.id} className="text-white font-medium">
+                          {plan.name} ({plan.subscribers || 0} Öğrenci)
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
                 </select>
               </div>
 

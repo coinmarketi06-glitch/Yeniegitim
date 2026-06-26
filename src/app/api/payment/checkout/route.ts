@@ -3,6 +3,8 @@ import { createClient } from "@/utils/supabase/server";
 import { PaymentFactory } from "@/features/payments";
 import crypto from "crypto";
 
+import { verifyCsrf } from "@/utils/api-auth";
+
 const PLAN_PRICES: Record<string, string> = {
   monthly: "499.0",
   semi_annual: "399.0", // This would be 6 * 399 in reality, but keeping it simple for demo
@@ -10,6 +12,10 @@ const PLAN_PRICES: Record<string, string> = {
 };
 
 export async function POST(req: Request) {
+  // CSRF verification check
+  const csrfViolation = verifyCsrf(req);
+  if (csrfViolation) return csrfViolation;
+
   try {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();

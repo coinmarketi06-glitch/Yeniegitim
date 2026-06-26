@@ -1013,7 +1013,7 @@ export default function StudentCoursesPage() {
                             src={`${activeLesson.gameUrl}${activeLesson.gameUrl.includes('?') ? '&' : '?'}studentName=${encodeURIComponent(fullName || "Öğrenci Oyuncu")}`} 
                             title={activeLesson.title} 
                             className="w-full h-full border-none bg-transparent"
-                            sandbox="allow-scripts allow-same-origin"
+                            sandbox="allow-scripts"
                           />
                         ) : (
                           /* Interactive Fetih Arcadia Math Challenge Game Fallback */

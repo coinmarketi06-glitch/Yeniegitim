@@ -1,0 +1,43 @@
+# ====================================================================
+# BİLİNİR EĞİTİM PLATFORMU - PRODUCTION DOCKER IGNORE (.dockerignore)
+# ====================================================================
+#
+# Bu dosya, üretim (production) aşamasında docker imajı veya build artifact'i
+# oluşturulurken imaj içerisine dahil edilmemesi gereken dosya ve dizinleri tanımlar.
+# Bu sayede imaj boyutunu küçültür ve veritabanı şemaları, test kodları ile
+# yerel sırların sızmasını önler.
+
+# Git versiyon geçmişi ve yerel repo konfigürasyonları
+.git
+.gitignore
+
+# Proje Bağımlılıkları ve Geçici Derleme Çıktıları
+node_modules/
+.next/
+out/
+build/
+.yarn/
+.pnp
+.pnp.js
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+tsconfig.tsbuildinfo
+
+# Çevre Değişkenleri ve Yerel Sırlar (Secrets)
+.env*
+
+# Geliştirme, Test ve Geçici Çalışma Dosyaları (Güvenlik Hardening)
+scratch/
+scripts/
+database/
+*.sql
+*.md
+playwright.config.ts
+e2e/
+__tests__/
+vitest.config.ts
+eslint.config.mjs
+postcss.config.mjs
+tailwinds.config.js

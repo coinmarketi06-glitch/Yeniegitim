@@ -1,10 +1,15 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { requireRole } from "@/utils/api-auth";
+import { requireRole, verifyCsrf } from "@/utils/api-auth";
+import { logSystemEvent } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  // CSRF verification check
+  const csrfViolation = verifyCsrf(request);
+  if (csrfViolation) return csrfViolation;
+
   // 1. Authorize the user (must be admin)
   const authResult = await requireRole(["admin"]);
   if (authResult instanceof NextResponse) {
@@ -26,6 +31,30 @@ export async function POST(request: Request) {
       { error: "Eksik parametreler (studentEmail, planId, planName, durationDays gereklidir)." },
       { status: 400 }
     );
+  }
+
+  // 1. Email format check
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const cleanedEmail = studentEmail.trim().toLowerCase();
+  if (!emailRegex.test(cleanedEmail)) {
+    return NextResponse.json({ error: "Geçersiz e-posta formatı." }, { status: 400 });
+  }
+
+  // 2. Duration check (positive integer)
+  const parsedDuration = parseInt(String(durationDays), 10);
+  if (isNaN(parsedDuration) || parsedDuration <= 0 || parsedDuration > 3650) {
+    return NextResponse.json({ error: "Geçersiz süre (durationDays pozitif bir sayı olmalıdır)." }, { status: 400 });
+  }
+
+  // 3. Plan ID format check (slug/alphanumeric with hyphens/underscores)
+  const planIdRegex = /^[a-zA-Z0-9\-_]+$/;
+  if (!planIdRegex.test(planId)) {
+    return NextResponse.json({ error: "Geçersiz abonelik plan kimliği (planId) formatı." }, { status: 400 });
+  }
+
+  // 4. Plan Name sanity check (no HTML or script characters)
+  if (/[<>]/.test(planName)) {
+    return NextResponse.json({ error: "Abonelik plan adı (planName) zararlı karakterler içeremez." }, { status: 400 });
   }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -184,6 +213,18 @@ export async function POST(request: Request) {
       .from("subscription_plans")
       .update({ subscribers: currentSubscribers + 1 })
       .eq("id", planId);
+
+    // 6. Audit and action logging for administrative action (Service Role security standard)
+    try {
+      await logSystemEvent({
+        level: 'warning', // Warning or info for audit logs of admin changes
+        source: 'admin_subscription_assignment',
+        message: `Yönetici (ID: ${authResult.user.id}), '${studentEmail}' (ID: ${userId}) kullanıcısına manuel olarak "${planName}" (Plan ID: ${planId}) aboneliğini ${durationDays} günlüğüne atadı.`,
+        userId: authResult.user.id
+      });
+    } catch (logErr) {
+      console.error("Audit log recording failed:", logErr);
+    }
 
     return NextResponse.json({
       success: true,

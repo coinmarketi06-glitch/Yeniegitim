@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server';
 import { notificationDispatcher } from '@/services/notifications';
 import { NotificationType, NotificationChannel } from '../types';
-import { requireRole } from '@/utils/api-auth';
+import { requireRole, verifyCsrf } from '@/utils/api-auth';
 
 export async function handleNotificationRequest(request: Request) {
+  // CSRF verification check
+  const csrfViolation = verifyCsrf(request);
+  if (csrfViolation) return csrfViolation;
+
   try {
     // 1. Yetkilendirme Kontrolü (Sadece yönetici ve öğretmenler bildirim gönderebilir)
     const auth = await requireRole(['admin', 'teacher']);

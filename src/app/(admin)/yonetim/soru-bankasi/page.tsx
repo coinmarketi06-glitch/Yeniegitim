@@ -82,6 +82,14 @@ export default function QuestionBankPage() {
     async function loadQuestions() {
       setLoading(true);
       try {
+        // Hydration safe check
+        const savedQuestions = localStorage.getItem("dyn_questions");
+        if (savedQuestions) {
+          setQuestions(JSON.parse(savedQuestions));
+          setLoading(false);
+          return;
+        }
+
         const { data } = await supabase
           .from('questions')
           .select('*');
@@ -101,7 +109,9 @@ export default function QuestionBankPage() {
         }));
 
         const uniqueMocks = mockQuestions.filter(mq => !realMapped.some(rm => rm.text === mq.text));
-        setQuestions([...realMapped, ...uniqueMocks]);
+        const finalQuestions = [...realMapped, ...uniqueMocks];
+        setQuestions(finalQuestions);
+        localStorage.setItem("dyn_questions", JSON.stringify(finalQuestions));
       } catch (err) {
         console.error(err);
       } finally {
@@ -113,7 +123,11 @@ export default function QuestionBankPage() {
 
   // Actions
   const handleApprove = (id: string, newStatus: "approved" | "rejected") => {
-    setQuestions(prev => prev.map(q => q.id === id ? { ...q, status: newStatus, is_teacher_approved: newStatus === "approved" } : q));
+    setQuestions(prev => {
+      const updated = prev.map(q => q.id === id ? { ...q, status: newStatus, is_teacher_approved: newStatus === "approved" } : q);
+      localStorage.setItem("dyn_questions", JSON.stringify(updated));
+      return updated;
+    });
     setSuccessMsg(newStatus === "approved" ? "Soru onaylandı ve soru bankası havuzuna eklendi." : "Soru reddedildi.");
     setTimeout(() => setSuccessMsg(""), 3000);
   };
@@ -151,18 +165,22 @@ export default function QuestionBankPage() {
     if (!questionText) return;
 
     if (editingQuestion) {
-      setQuestions(prev => prev.map(q => q.id === editingQuestion.id ? {
-        ...q,
-        subject,
-        sub_subject: subSubject,
-        difficulty,
-        duration: Number(duration),
-        outcome,
-        question_type: questionType,
-        is_ai_generated: isAiGenerated,
-        is_teacher_approved: isTeacherApproved,
-        text: questionText
-      } : q));
+      setQuestions(prev => {
+        const updated = prev.map(q => q.id === editingQuestion.id ? {
+          ...q,
+          subject,
+          sub_subject: subSubject,
+          difficulty,
+          duration: Number(duration),
+          outcome,
+          question_type: questionType,
+          is_ai_generated: isAiGenerated,
+          is_teacher_approved: isTeacherApproved,
+          text: questionText
+        } : q);
+        localStorage.setItem("dyn_questions", JSON.stringify(updated));
+        return updated;
+      });
       setSuccessMsg("Soru başarıyla güncellendi.");
     } else {
       const newQ = {
@@ -178,7 +196,11 @@ export default function QuestionBankPage() {
         text: questionText,
         status: "pending"
       };
-      setQuestions(prev => [newQ, ...prev]);
+      setQuestions(prev => {
+        const updated = [newQ, ...prev];
+        localStorage.setItem("dyn_questions", JSON.stringify(updated));
+        return updated;
+      });
       setSuccessMsg("Yeni soru taslağı soru bankasına eklendi.");
     }
 
@@ -188,7 +210,11 @@ export default function QuestionBankPage() {
 
   const handleDelete = (id: string) => {
     if (!confirm("Bu soruyu kalıcı olarak silmek istediğinizden emin misiniz?")) return;
-    setQuestions(prev => prev.filter(q => q.id !== id));
+    setQuestions(prev => {
+      const updated = prev.filter(q => q.id !== id);
+      localStorage.setItem("dyn_questions", JSON.stringify(updated));
+      return updated;
+    });
     setSuccessMsg("Soru başarıyla silindi.");
     setTimeout(() => setSuccessMsg(""), 3000);
   };
@@ -226,7 +252,11 @@ export default function QuestionBankPage() {
       status: "approved"
     };
 
-    setQuestions(prev => [q1, q2, ...prev]);
+    setQuestions(prev => {
+      const updated = [q1, q2, ...prev];
+      localStorage.setItem("dyn_questions", JSON.stringify(updated));
+      return updated;
+    });
     setShowBulkModal(false);
     setBulkText("");
     setSuccessMsg("Toplu soru içe aktarımı (2 Soru) başarıyla tamamlandı.");
