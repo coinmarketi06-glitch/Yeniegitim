@@ -34,12 +34,13 @@ export async function GET() {
       return NextResponse.json({ error: "List users failed: " + listError.message }, { status: 500 });
     }
 
-    let adminUser = usersData.users.find(u => u.email?.toLowerCase().trim() === email);
+    const existingUser = usersData.users.find(u => u.email?.toLowerCase().trim() === email);
+    let userId: string;
 
-    if (adminUser) {
+    if (existingUser) {
       // User exists, update password and metadata
       const { data: updated, error: updateErr } = await supabase.auth.admin.updateUserById(
-        adminUser.id,
+        existingUser.id,
         {
           password: password,
           email_confirm: true,
@@ -48,10 +49,10 @@ export async function GET() {
         }
       );
 
-      if (updateErr) {
-        return NextResponse.json({ error: "Update admin user failed: " + updateErr.message }, { status: 500 });
+      if (updateErr || !updated.user) {
+        return NextResponse.json({ error: "Update admin user failed: " + (updateErr?.message || "User is null") }, { status: 500 });
       }
-      adminUser = updated.user;
+      userId = updated.user.id;
     } else {
       // User does not exist, create new admin
       const { data: created, error: createErr } = await supabase.auth.admin.createUser({
@@ -62,17 +63,17 @@ export async function GET() {
         user_metadata: { ad_soyad: "Sistem Yöneticisi", role: "admin" }
       });
 
-      if (createErr) {
-        return NextResponse.json({ error: "Create admin user failed: " + createErr.message }, { status: 500 });
+      if (createErr || !created.user) {
+        return NextResponse.json({ error: "Create admin user failed: " + (createErr?.message || "User is null") }, { status: 500 });
       }
-      adminUser = created.user;
+      userId = created.user.id;
     }
 
     // 2. Ensure profile exists and is approved with admin role
     const { error: profileErr } = await supabase
       .from("profiles")
       .upsert({
-        id: adminUser.id,
+        id: userId,
         full_name: "Sistem Yöneticisi",
         role: "admin",
         is_approved: true
@@ -89,8 +90,8 @@ export async function GET() {
       success: true,
       message: "Admin credentials created/updated successfully.",
       user: {
-        id: adminUser.id,
-        email: adminUser.email,
+        id: userId,
+        email: email,
         role: "admin"
       }
     });
